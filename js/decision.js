@@ -82,7 +82,7 @@ class SigaDecision {
           </div>
 
           <span class="inline-block px-3 py-1 rounded-full text-xs font-bold ${isApproved ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-800'} mb-2">
-            Status Atual: ${res.status} (RN10)
+            Status Atual: ${res.status}
           </span>
 
           <h3 class="text-xl font-bold text-slate-900 mb-2">
@@ -125,7 +125,7 @@ class SigaDecision {
     // Tela de Decisão Ativa (UC06)
     container.innerHTML = `
       <div class="max-w-3xl mx-auto">
-        <!-- Banner de Autenticação Segura sem Login (RN18) -->
+        <!-- Banner de Autenticação Segura -->
         <div class="mb-6 bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between gap-4">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">
@@ -134,7 +134,7 @@ class SigaDecision {
             <div>
               <div class="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
                 <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
-                Autenticado via Token Único de E-mail (Sem Login - RN18)
+                Autenticado via Token Único de E-mail (Acesso Seguro)
               </div>
               <div class="text-xs text-emerald-800">
                 Administrador: <strong>${admin ? admin.name : 'Administrador'}</strong> (${admin ? admin.role : 'Consenso'})
@@ -152,7 +152,7 @@ class SigaDecision {
             <div>
               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 mb-2">
                 <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                Aguardando Decisão (RN09)
+                Aguardando Decisão
               </span>
               <h2 class="text-2xl font-bold text-slate-900">
                 ${res.eventName}
@@ -195,7 +195,7 @@ class SigaDecision {
             <!-- Recursos Audiovisuais Solicitados -->
             <div>
               <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">
-                Recursos Multimídia Solicitados (RN08):
+                Recursos Multimídia Solicitados:
               </span>
               <div class="flex flex-wrap gap-2">
                 ${res.resources?.videoconferencia ? `
@@ -234,7 +234,7 @@ class SigaDecision {
             <!-- Formulário de Recusa (visível quando ação for recusar) -->
             <div id="rejection-form-container" class="${this.currentAction === 'recusar' ? '' : 'hidden'} bg-rose-50/60 border border-rose-200 p-5 rounded-2xl">
               <label for="rejection-reason" class="block text-xs font-bold text-rose-950 uppercase tracking-wider mb-1">
-                Motivo da Recusa (Obrigatório - RN17) *
+                Motivo da Recusa (Obrigatório) *
               </label>
               <textarea 
                 id="rejection-reason" 
@@ -243,16 +243,16 @@ class SigaDecision {
                 class="w-full px-3 py-2 bg-white border border-rose-300 rounded-xl text-xs text-slate-900 focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
               ></textarea>
               <p class="text-[11px] text-rose-800 mt-1">
-                O motivo informado será registrado e encaminhado aos 3 administradores no e-mail de fechamento (RN14).
+                O motivo informado será registrado e encaminhado aos administradores no e-mail de fechamento.
               </p>
             </div>
           </div>
 
-          <!-- Rodapé com Botões de Aprovação e Recusa (UC06) -->
+          <!-- Rodapé com Botões de Aprovação e Recusa -->
           <div class="p-6 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="text-xs text-slate-500 flex items-center gap-1.5">
               <i data-lucide="info" class="w-4 h-4 text-slate-400"></i>
-              A primeira decisão registrada prevalece (RN10).
+              A primeira decisão registrada prevalece.
             </div>
 
             <div class="flex items-center gap-3 w-full sm:w-auto">

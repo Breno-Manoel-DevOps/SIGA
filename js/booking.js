@@ -103,7 +103,7 @@ class SigaBooking {
 
             <div>
               <label for="book-room" class="block text-xs font-semibold text-slate-700 mb-1">
-                Ambiente Desejado (RN01) *
+                Ambiente Desejado *
               </label>
               <select 
                 id="book-room" 
@@ -151,7 +151,7 @@ class SigaBooking {
 
               <div>
                 <label for="book-participants" class="block text-xs font-semibold text-slate-700 mb-1">
-                  Nº de Participantes (RN07) *
+                  Nº de Participantes *
                 </label>
                 <input 
                   type="number" 
@@ -170,10 +170,10 @@ class SigaBooking {
               </div>
             </div>
 
-            <!-- Recursos Audiovisuais Dinâmicos (RN08 / HU10) -->
+            <!-- Recursos Audiovisuais Dinâmicos -->
             <div class="mt-5 pt-4 border-t border-slate-100">
               <div class="text-xs font-semibold text-slate-700 mb-2 flex items-center justify-between">
-                <span>Recursos Audiovisuais Desejados (RN08):</span>
+                <span>Recursos Audiovisuais Desejados:</span>
                 <span class="text-[11px] text-slate-400 font-normal">Habilitados conforme o ambiente</span>
               </div>
 
@@ -187,7 +187,7 @@ class SigaBooking {
           <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
             <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2 mb-4">
               <span class="w-6 h-6 rounded-full bg-[#151E3B] text-white flex items-center justify-center text-xs">3</span>
-              Data e Horário da Reserva (RN02 a RN06) *
+              Data e Horário da Reserva *
             </h3>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -262,7 +262,7 @@ class SigaBooking {
                   class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#151E3B] focus:border-[#151E3B] transition-all"
                 />
                 <p class="text-[11px] text-slate-400 mt-1">
-                  Permite reserva em nome de terceiros (FA02 do UC03).
+                  Permite reserva em nome de terceiros.
                 </p>
               </div>
 
@@ -280,7 +280,7 @@ class SigaBooking {
                   class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#151E3B] focus:border-[#151E3B] transition-all"
                 />
                 <p class="text-[11px] text-slate-400 mt-1">
-                  Usado como dado de contato para a administração (RN19).
+                  Usado como dado de contato para a administração.
                 </p>
               </div>
             </div>
@@ -635,7 +635,7 @@ class SigaBooking {
 
           <div class="text-center mb-6">
             <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 mb-2">
-              Status: Pendente de Liberação (RN09)
+              Status: Pendente de Liberação
             </span>
             <h3 class="text-2xl font-black text-slate-900">
               Solicitação Registrada!
@@ -648,7 +648,7 @@ class SigaBooking {
           <!-- Protocolo em destaque -->
           <div class="bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-4 text-center mb-6 relative">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Número de Protocolo Único (RN12)
+              Número de Protocolo Único
             </div>
             <div class="text-2xl md:text-3xl font-mono font-black text-[#151E3B] tracking-wider my-1" id="modal-protocol-text">
               ${res.protocol}
@@ -693,7 +693,7 @@ class SigaBooking {
               Ver no Calendário
             </button>
 
-            <!-- Acesso rápido à Simulação do E-mail do Administrador (UC05 / UC06) -->
+            <!-- Acesso rápido à Simulação do E-mail do Administrador -->
             <button 
               id="modal-view-admin-email-btn"
               class="flex-1 px-4 py-2.5 rounded-xl bg-[#151E3B] hover:bg-[#1E294B] text-xs font-bold text-white transition-colors flex items-center justify-center gap-2 shadow-sm"

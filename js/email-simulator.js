@@ -47,7 +47,7 @@ class SigaEmailSimulator {
               Caixa de Entrada dos 3 Administradores
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">
-              Simulação interativa do fluxo de e-mails institucionais (RN09, RN13, RN14, RN18 e RN19).
+              Simulação interativa do fluxo de e-mails institucionais.
             </p>
           </div>
 
@@ -110,7 +110,7 @@ class SigaEmailSimulator {
             </div>
           </div>
 
-          <!-- Coluna Direita: Exibição do E-mail Formatado (RN13 ou RN14) -->
+          <!-- Coluna Direita: Exibição do E-mail Formatado -->
           <div class="lg:col-span-8">
             ${selectedRes ? this.renderEmailBody(selectedRes, room, currentAdmin) : `
               <div class="bg-white p-12 rounded-3xl border border-slate-200 text-center text-slate-400 text-xs flex flex-col items-center justify-center">
@@ -136,7 +136,7 @@ class SigaEmailSimulator {
     // Obtém o token exclusivo para este administrador
     const token = (res.adminTokens && res.adminTokens[currentAdmin.id]) ? res.adminTokens[currentAdmin.id] : 'token_simulado';
 
-    // URLs de ação com token individual (sem login - RN18)
+    // URLs de ação com token individual
     const approveUrl = `#decisao?token=${token}&acao=aprovar`;
     const rejectUrl = `#decisao?token=${token}&acao=recusar`;
 
@@ -159,7 +159,7 @@ class SigaEmailSimulator {
           </div>
         </div>
 
-        <!-- Conteúdo do E-mail Formatado em HTML Conforme RN13 / RN14 -->
+        <!-- Conteúdo do E-mail Formatado em HTML -->
         <div class="p-6 md:p-8 space-y-6">
           <!-- Banner Institucional no Corpo do E-mail -->
           <div class="flex items-center justify-between pb-4 border-b border-slate-100">
@@ -180,7 +180,7 @@ class SigaEmailSimulator {
               : `A solicitação abaixo foi analisada e concluída com resultado <strong>${res.status}</strong>.`}
           </p>
 
-          <!-- Tabela com os Dados da RN13 / RN14 -->
+          <!-- Tabela com os Dados -->
           <div class="bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden text-xs">
             <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200">
               <div class="p-4 space-y-2.5">
@@ -228,17 +228,17 @@ class SigaEmailSimulator {
               </div>
             </div>
 
-            <!-- Observações (RN13 / RN14 / FA01) -->
+            <!-- Observações -->
             <div class="p-4 border-t border-slate-200 bg-slate-100/60">
               <span class="text-slate-400 font-semibold block text-[11px] uppercase mb-0.5">Observações</span>
               <p class="text-slate-700">${res.notes || 'Sem observações'}</p>
             </div>
 
-            <!-- Dados da Decisão (se já decidida - RN14) -->
+            <!-- Dados da Decisão (se já decidida) -->
             ${res.decidedBy ? `
               <div class="p-4 border-t border-slate-200 ${isApproved ? 'bg-emerald-50 text-emerald-950' : 'bg-rose-50 text-rose-950'}">
                 <div class="font-bold text-xs uppercase tracking-wider mb-1">
-                  Comprovante da Decisão Registrada (RN14):
+                  Comprovante da Decisão Registrada:
                 </div>
                 <div class="text-xs">
                   Resultado: <strong>${res.status}</strong> · Decidido por: <strong>${res.decidedBy}</strong> em <strong>${new Date(res.decidedAt).toLocaleString('pt-BR')}</strong>
@@ -252,12 +252,12 @@ class SigaEmailSimulator {
             ` : ''}
           </div>
 
-          <!-- Links de Aprovar e Recusar da RN13 (Quando pendente) -->
+          <!-- Links de Aprovar e Recusar (Quando pendente) -->
           ${isPending ? `
             <div class="p-5 bg-amber-50/70 border border-amber-200 rounded-2xl">
               <div class="text-xs font-bold text-amber-900 mb-2 flex items-center gap-1.5">
                 <i data-lucide="key" class="w-4 h-4 text-amber-600"></i>
-                Links Individuais de Decisão (Token Único sem Login - RN18)
+                Links Individuais de Decisão (Acesso Seguro)
               </div>
               <p class="text-xs text-amber-800 mb-4">
                 Clique em um dos botões abaixo para acessar diretamente a confirmação institucional da reserva:
@@ -287,7 +287,7 @@ class SigaEmailSimulator {
             </div>
           ` : `
             <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between">
-              <span class="text-xs text-slate-500 font-medium">Esta solicitação já foi finalizada. Os links de decisão foram invalidados automaticamente (RN10).</span>
+              <span class="text-xs text-slate-500 font-medium">Esta solicitação já foi finalizada. Os links de decisão foram invalidados automaticamente.</span>
               <button 
                 onclick="window.app.navigateToCalendar('${res.roomId}')"
                 class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100"

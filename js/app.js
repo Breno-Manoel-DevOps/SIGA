@@ -81,7 +81,7 @@ class SigaApp {
               </div>
               <div>
                 <h3 class="text-lg font-bold text-slate-900">Ajustar Instante Simulado</h3>
-                <p class="text-xs text-slate-500">Útil para testar regras de antecedência mínima (RN03) e expiração (FE03).</p>
+                <p class="text-xs text-slate-500">Útil para testar antecedência mínima e horários de agendamento.</p>
               </div>
             </div>
 

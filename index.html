@@ -194,185 +194,34 @@
   <!-- Conteúdo Principal das Telas (Views) -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-    <!-- VIEW 1: Calendário Público (UC01) -->
+    <!-- VIEW 1: Calendário -->
     <section id="view-calendario" class="view-section">
       <div id="calendar-view-container"></div>
     </section>
 
-    <!-- VIEW 2: Listar Ambientes (UC02) -->
+    <!-- VIEW 2: Ambientes -->
     <section id="view-ambientes" class="view-section hidden">
       <div id="rooms-view-container"></div>
     </section>
 
-    <!-- VIEW 3: Solicitar Reserva (UC03) -->
+    <!-- VIEW 3: Nova Reserva -->
     <section id="view-nova-reserva" class="view-section hidden">
       <div id="booking-view-container"></div>
     </section>
 
-    <!-- VIEW 4: Consultar Protocolo (RN19) -->
+    <!-- VIEW 4: Consultar Protocolo -->
     <section id="view-consultar" class="view-section hidden">
       <div id="search-view-container"></div>
     </section>
 
-    <!-- VIEW 5: Simulador de E-mails dos Administradores (UC05 & UC07) -->
+    <!-- VIEW 5: Central de E-mails -->
     <section id="view-emails" class="view-section hidden">
       <div id="email-view-container"></div>
     </section>
 
-    <!-- VIEW 6: Aprovar ou Recusar Reserva por Link de E-mail (UC06) -->
+    <!-- VIEW 6: Decisão do Administrador -->
     <section id="view-decisao" class="view-section hidden">
       <div id="decision-view-container"></div>
-    </section>
-
-    <!-- VIEW 7: Matriz de Rastreabilidade e Documentação do Projeto Integrador 1 -->
-    <section id="view-sobre" class="view-section hidden">
-      <div class="max-w-4xl mx-auto space-y-8">
-        <!-- Banner Acadêmico -->
-        <div class="bg-navy-gradient text-white p-8 rounded-3xl shadow-sm relative overflow-hidden">
-          <div class="relative z-10">
-            <span class="inline-block px-3 py-1 rounded-full text-xs font-black bg-[#F6A723] text-slate-950 uppercase tracking-wider mb-2">
-              Projeto Integrador 1 · ADS
-            </span>
-            <h2 class="text-3xl font-black tracking-tight text-white">
-              SIGA – Sistema Integrado de Gestão de Ambientes
-            </h2>
-            <p class="text-slate-300 text-sm mt-2 leading-relaxed max-w-2xl">
-              Frontend desenvolvido para o Instituto Consenso (Convergência em Saúde), atendendo integralmente aos Casos de Uso (UC01 a UC07), Histórias de Usuário (HU01 a HU14), Regras de Negócio (RN01 a RN19) e Mensagens Oficiais (MSG01 a MSG23).
-            </p>
-          </div>
-        </div>
-
-        <!-- Matriz de Rastreabilidade (Seção 7 do Documento) -->
-        <div class="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm">
-          <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-            <i data-lucide="table" class="w-5 h-5 text-[#F6A723]"></i>
-            7. Matriz de Rastreabilidade do MVP 1
-          </h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
-              <thead class="bg-slate-100 text-slate-700 font-bold uppercase tracking-wider">
-                <tr>
-                  <th class="py-3 px-4 border-b">Funcionalidade</th>
-                  <th class="py-3 px-3 border-b">Caso de Uso</th>
-                  <th class="py-3 px-3 border-b">Histórias de Usuário</th>
-                  <th class="py-3 px-3 border-b">Regras de Negócio</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 text-slate-600">
-                <tr class="hover:bg-slate-50">
-                  <td class="py-2.5 px-4 font-semibold text-slate-800">Calendário público na página inicial (mês e dia)</td>
-                  <td class="py-2.5 px-3 font-mono font-bold text-indigo-700">UC01</td>
-                  <td class="py-2.5 px-3 font-mono">HU01</td>
-                  <td class="py-2.5 px-3">RN02, RN04, RN06, RN16, RN18</td>
-                </tr>
-                <tr class="hover:bg-slate-50">
-                  <td class="py-2.5 px-4 font-semibold text-slate-800">Listagem dos 7 ambientes (status, capacidade, recursos)</td>
-                  <td class="py-2.5 px-3 font-mono font-bold text-indigo-700">UC02</td>
-                  <td class="py-2.5 px-3 font-mono">HU02</td>
-                  <td class="py-2.5 px-3">RN01, RN07, RN08, RN16</td>
-                </tr>
-                <tr class="hover:bg-slate-50">
-                  <td class="py-2.5 px-4 font-semibold text-slate-800">Formulário de reserva com validação completa</td>
-                  <td class="py-2.5 px-3 font-mono font-bold text-indigo-700">UC03</td>
-                  <td class="py-2.5 px-3 font-mono">HU03, HU04, HU05, HU06, HU07, HU09, HU10</td>
-                  <td class="py-2.5 px-3">RN02 a RN05, RN07, RN08</td>
-                </tr>
-                <tr class="hover:bg-slate-50">
-                  <td class="py-2.5 px-4 font-semibold text-slate-800">Bloqueio automático de conflitos no mesmo ambiente</td>
-                  <td class="py-2.5 px-3 font-mono font-bold text-indigo-700">UC04</td>
-                  <td class="py-2.5 px-3 font-mono">HU08</td>
-                  <td class="py-2.5 px-3">RN06, RN11</td>
-                </tr>
-                <tr class="hover:bg-slate-50">
-                  <td class="py-2.5 px-4 font-semibold text-slate-800">Protocolo único sequencial (SIGA-AAAA-NNN)</td>
-                  <td class="py-2.5 px-3 font-mono font-bold text-indigo-700">UC03</td>
-                  <td class="py-2.5 px-3 font-mono">HU11</td>
-                  <td class="py-2.5 px-3">RN12</td>
-                </tr>
-                <tr class="hover:bg-slate-50">
-                  <td class="py-2.5 px-4 font-semibold text-slate-800">E-mail de solicitação aos 3 administradores</td>
-                  <td class="py-2.5 px-3 font-mono font-bold text-indigo-700">UC05</td>
-                  <td class="py-2.5 px-3 font-mono">HU12</td>
-                  <td class="py-2.5 px-3">RN09, RN13, RN15, RN19</td>
-                </tr>
-                <tr class="hover:bg-slate-50">
-                  <td class="py-2.5 px-4 font-semibold text-slate-800">Aprovação/recusa por link sem login (motivo obrigatório na recusa)</td>
-                  <td class="py-2.5 px-3 font-mono font-bold text-indigo-700">UC06</td>
-                  <td class="py-2.5 px-3 font-mono">HU13</td>
-                  <td class="py-2.5 px-3">RN09, RN10, RN11, RN17, RN18</td>
-                </tr>
-                <tr class="hover:bg-slate-50">
-                  <td class="py-2.5 px-4 font-semibold text-slate-800">E-mail de registro da decisão aos administradores</td>
-                  <td class="py-2.5 px-3 font-mono font-bold text-indigo-700">UC07</td>
-                  <td class="py-2.5 px-3 font-mono">HU14</td>
-                  <td class="py-2.5 px-3">RN14, RN15, RN19</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Tabela dos 7 Ambientes Fixos (Seção 1.1) -->
-        <div class="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm">
-          <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-            <i data-lucide="building" class="w-5 h-5 text-[#F6A723]"></i>
-            1.1 Ambientes, Capacidade e Recursos
-          </h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
-              <thead class="bg-slate-100 text-slate-700 font-bold uppercase tracking-wider">
-                <tr>
-                  <th class="py-3 px-3 border-b">Ambiente</th>
-                  <th class="py-3 px-3 border-b">Capacidade</th>
-                  <th class="py-3 px-3 border-b">Antecedência</th>
-                  <th class="py-3 px-3 border-b">Videoconferência</th>
-                  <th class="py-3 px-3 border-b">Gravação ao vivo</th>
-                  <th class="py-3 px-3 border-b">Transmissão</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 text-slate-700">
-                <tr><td class="py-2.5 px-3 font-bold">Sala 1</td><td>20 pessoas</td><td>30 minutos</td><td class="text-emerald-600 font-bold">Sim</td><td class="text-slate-400">Não</td><td class="text-slate-400">Não</td></tr>
-                <tr><td class="py-2.5 px-3 font-bold">Sala 2</td><td>10 pessoas</td><td>30 minutos</td><td class="text-emerald-600 font-bold">Sim</td><td class="text-slate-400">Não</td><td class="text-slate-400">Não</td></tr>
-                <tr><td class="py-2.5 px-3 font-bold">Sala 3</td><td>5 pessoas</td><td>30 minutos</td><td class="text-emerald-600 font-bold">Sim</td><td class="text-slate-400">Não</td><td class="text-slate-400">Não</td></tr>
-                <tr><td class="py-2.5 px-3 font-bold">Sala 4</td><td>5 pessoas</td><td>30 minutos</td><td class="text-slate-400">Não</td><td class="text-slate-400">Não</td><td class="text-slate-400">Não</td></tr>
-                <tr><td class="py-2.5 px-3 font-bold">Sala de Podcast</td><td>4 pessoas</td><td>24 horas</td><td class="text-slate-400">Não</td><td class="text-slate-400">Não</td><td class="text-slate-400">Não</td></tr>
-                <tr><td class="py-2.5 px-3 font-bold">Auditório</td><td>70 pessoas</td><td>24 horas</td><td class="text-emerald-600 font-bold">Sim</td><td class="text-emerald-600 font-bold">Sim</td><td class="text-emerald-600 font-bold">Sim</td></tr>
-                <tr><td class="py-2.5 px-3 font-bold">Varanda Externa</td><td>70 pessoas</td><td>24 horas</td><td class="text-slate-400">Não</td><td class="text-slate-400">Não</td><td class="text-slate-400">Não</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Cores do Calendário (RN16) -->
-        <div class="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm">
-          <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-            <i data-lucide="palette" class="w-5 h-5 text-[#F6A723]"></i>
-            Regra RN16 · Padrão Cromático Oficial
-          </h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900">
-              <span class="w-4 h-4 rounded-full bg-emerald-500 inline-block mb-1"></span>
-              <strong class="block text-sm">Verde (Livre)</strong>
-              <span>Horário disponível para nova solicitação.</span>
-            </div>
-            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900">
-              <span class="w-4 h-4 rounded-full bg-amber-500 inline-block mb-1"></span>
-              <strong class="block text-sm">Amarelo (Pendente)</strong>
-              <span>Reserva aguardando liberação por 1 dos 3 administradores.</span>
-            </div>
-            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900">
-              <span class="w-4 h-4 rounded-full bg-rose-500 inline-block mb-1"></span>
-              <strong class="block text-sm">Vermelho (Aprovada)</strong>
-              <span>Reserva confirmada. Horário bloqueado.</span>
-            </div>
-            <div class="p-4 rounded-2xl bg-slate-100 border border-slate-200 text-slate-700">
-              <span class="w-4 h-4 rounded-full bg-slate-400 inline-block mb-1"></span>
-              <strong class="block text-sm">Cinza (Indisponível)</strong>
-              <span>Passado ou antecedência mínima insuficiente.</span>
-            </div>
-          </div>
-        </div>
-      </div>
     </section>
 
   </main>

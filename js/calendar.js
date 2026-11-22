@@ -154,11 +154,11 @@ class SigaCalendar {
           </div>
         </div>
 
-        <!-- Legenda de Cores Oficial (RN16) -->
+        <!-- Legenda de Cores Oficial -->
         <div class="px-6 py-2.5 bg-slate-100/70 border-b border-slate-200 flex flex-wrap items-center justify-between text-xs font-medium text-slate-600 gap-2">
           <span class="text-slate-500 font-semibold uppercase tracking-wider text-[11px] flex items-center gap-1.5">
             <i data-lucide="palette" class="w-3.5 h-3.5 text-slate-500"></i>
-            Legenda (RN16):
+            Legenda de Cores:
           </span>
           <div class="flex flex-wrap items-center gap-4">
             <span class="flex items-center gap-1.5">
@@ -301,7 +301,7 @@ class SigaCalendar {
           </div>
         ` : ''}
 
-        <!-- Grid de Horários das 07:00 às 23:59 (RN02) -->
+        <!-- Grid de Horários das 07:00 às 23:59 -->
         <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white shadow-xs">
           <div class="min-w-[850px]">
             <!-- Linha de Cabeçalho dos Ambientes -->

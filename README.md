@@ -38,9 +38,9 @@ Você pode simplesmente dar um **duplo clique** no arquivo `index.html` ou abri-
 
 ---
 
-## 🏛️ 3. Ambientes Gerenciados (RN01, RN07, RN08 e Tabela 1.1)
+## 🏛️ 3. Ambientes Gerenciados
 
-| Ambiente | Capacidade Máxima | Antecedência Mínima (RN03) | Videoconferência | Gravação ao Vivo | Transmissão |
+| Ambiente | Capacidade Máxima | Antecedência Mínima | Videoconferência | Gravação ao Vivo | Transmissão |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Sala 1** | 20 pessoas | 30 minutos | Sim | Não | Não |
 | **Sala 2** | 10 pessoas | 30 minutos | Sim | Não | Não |
@@ -52,34 +52,34 @@ Você pode simplesmente dar um **duplo clique** no arquivo `index.html` ou abri-
 
 ---
 
-## 🎨 4. Cores Oficiais do Calendário (RN16)
+## 🎨 4. Cores do Calendário
 
-* 🟢 **Verde (`#10B981`):** Horário **Livre**. Ao clicar na visão diária, abre imediatamente o formulário de reserva pré-preenchido (UC01 - FA03).
-* 🟡 **Amarelo (`#F59E0B`):** Horário **Pendente**. Reserva registrada aguardando liberação de um administrador. Bloqueia o horário contra novas solicitações (RN06).
+* 🟢 **Verde (`#10B981`):** Horário **Livre**. Ao clicar na visão diária, abre imediatamente o formulário de reserva pré-preenchido.
+* 🟡 **Amarelo (`#F59E0B`):** Horário **Pendente**. Reserva registrada aguardando liberação de um administrador. Bloqueia o horário contra novas solicitações.
 * 🔴 **Vermelho (`#EF4444`):** Horário **Aprovado / Ocupado**. Reserva confirmada por um administrador.
 * ⚪ **Cinza (`#94A3B8`):** Horário **Indisponível** (horário no passado ou que não cumpre a antecedência mínima necessária do ambiente).
 
 ---
 
-## 📋 5. Casos de Uso Implementados (UC01 a UC07)
+## 📋 5. Funcionalidades Principais
 
-* **UC01 - Visualizar Calendário de Locações:** Visões de Mês e Dia (07:00 às 23:59 conforme RN02), filtro por ambiente, alternador de meses e clique direto no horário livre para pré-preenchimento.
-* **UC02 - Listar Ambientes:** Cards com os 7 ambientes, status atual em tempo real calculado dinamicamente, capacidade, antecedência, tags de recursos, atalho de agendamento e filtro de agenda.
-* **UC03 - Solicitar Reserva de Ambiente:** Formulário com validação em tempo real de horários, regras de antecedência, lotação máxima, recursos permitidos por ambiente (RN08), geração de protocolo sequencial `SIGA-AAAA-NNN` (RN12).
-* **UC04 - Validar e Bloquear Conflito de Horário:** Algoritmo que impede sobreposição no mesmo ambiente (`início_novo < fim_existente && fim_novo > início_existente`), permitindo reservas adjacentes (ex: 10:00–11:00 e 11:00–12:00).
-* **UC05 - Notificar Administradores da Solicitação:** Emissão de notificações aos 3 administradores contendo tokens de segurança individuais.
-* **UC06 - Aprovar ou Recusar Reserva por E-mail (Sem Login):** Tela de decisão acionada por link único. Ao aprovar, status passa para Aprovado; ao recusar, exige motivo obrigatório (RN17) e libera o horário no calendário (RN11). Links dos outros administradores são invalidados imediatamente (RN10).
-* **UC07 - Registrar Decisão por E-mail aos Administradores:** Exibição do comprovante com resultado, quem decidiu, data/hora e justificativa.
+* **Visualizar Calendário de Locações:** Visões de Mês e Dia (07:00 às 23:59), filtro por ambiente, alternador de meses e clique direto no horário livre para pré-preenchimento.
+* **Listar Ambientes:** Cards com os 7 ambientes, status atual em tempo real calculado dinamicamente, capacidade, antecedência, tags de recursos, atalho de agendamento e filtro de agenda.
+* **Solicitar Reserva de Ambiente:** Formulário com validação em tempo real de horários, regras de antecedência, lotação máxima, recursos permitidos por ambiente, geração de protocolo sequencial `SIGA-AAAA-NNN`.
+* **Validar e Bloquear Conflito de Horário:** Algoritmo que impede sobreposição no mesmo ambiente (`início_novo < fim_existente && fim_novo > início_existente`), permitindo reservas adjacentes (ex: 10:00–11:00 e 11:00–12:00).
+* **Notificar Administradores da Solicitação:** Emissão de notificações aos 3 administradores contendo tokens de segurança individuais.
+* **Aprovar ou Recusar Reserva por E-mail:** Tela de decisão acionada por link único. Ao aprovar, status passa para Aprovado; ao recusar, exige motivo obrigatório e libera o horário no calendário. Links dos outros administradores são invalidados imediatamente.
+* **Registrar Decisão por E-mail aos Administradores:** Exibição do comprovante com resultado, quem decidiu, data/hora e justificativa.
 
 ---
 
-## 📬 6. Recursos Exclusivos para Apresentação Acadêmica
+## 📬 6. Recursos Exclusivos para Apresentação
 
 1. **Central de E-mails dos Administradores:**
    - Permite alternar entre os 3 administradores cadastrados (*Dra. Camila Mendes*, *Dr. Roberto Silva* e *Marcos Vinicius*).
-   - Renderiza os e-mails exatos (RN13 e RN14) com botões reais de **Aprovar** e **Recusar** contendo tokens exclusivos.
-   - Permite testar na prática a invalidação de links (quando um aprova, os outros recebem a mensagem `MSG20: Esta solicitação já foi analisada por...`).
-2. **Consulta por Protocolo (RN19):**
+   - Renderiza os e-mails com botões de **Aprovar** e **Recusar** contendo tokens exclusivos.
+   - Permite testar na prática a invalidação de links (quando um aprova, os outros recebem a mensagem informando que a solicitação já foi analisada).
+2. **Consulta por Protocolo:**
    - Permite ao solicitante acompanhar o status da sua solicitação através de uma linha do tempo (Pendente, Aprovada ou Recusada com justificativa).
 3. **Controlador de Instante Simulado:**
    - Na barra superior, há um relógio simulador. O avaliador pode alterar o horário do sistema para demonstrar na hora as regras de antecedência de 30 min (Salas 1 a 4) e 24h (Auditório, Varanda e Podcast).
@@ -97,19 +97,19 @@ SIGA/
 ├── assets/
 │   └── logo.png            # Logo oficial do Instituto Consenso
 ├── css/
-│   └── styles.css          # Cores institucionais, status RN16 e animações
+│   └── styles.css          # Cores institucionais, status e animações
 ├── vendor/
 │   ├── tailwind.js         # Tailwind CSS para funcionamento offline
 │   └── lucide.min.js       # Ícones SVG offline
 └── js/
-    ├── data.js             # 7 ambientes, 3 admins, mensagens MSG01 a MSG23, store
-    ├── rules.js            # Regras RN01 a RN19, validação UC04 e antecedência
-    ├── calendar.js         # UC01 - Visão Mês e Visão Dia
-    ├── rooms.js            # UC02 - 7 cards de ambientes e status em tempo real
-    ├── booking.js          # UC03 - Formulário de solicitação e modal de confirmação
-    ├── decision.js         # UC06 & UC07 - Tela de aprovação/recusa por token
-    ├── search.js           # Consulta por protocolo para o solicitante (RN19)
-    ├── email-simulator.js  # UC05 & UC07 - Central de e-mails institucionais
+    ├── data.js             # 7 ambientes, 3 admins, mensagens do sistema, store
+    ├── rules.js            # Regras de negócio, validação e antecedência
+    ├── calendar.js         # Visão Mês e Visão Dia do Calendário
+    ├── rooms.js            # 7 cards de ambientes e status em tempo real
+    ├── booking.js          # Formulário de solicitação e modal de confirmação
+    ├── decision.js         # Tela de aprovação/recusa por token
+    ├── search.js           # Consulta por protocolo para o solicitante
+    ├── email-simulator.js  # Central de e-mails institucionais dos administradores
     └── app.js              # Roteador, controlador de instantes e notificações
 ```
 

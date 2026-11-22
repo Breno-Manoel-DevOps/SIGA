@@ -72,7 +72,7 @@ class SigaRooms {
           </div>
         </div>
 
-        <!-- Grade com exatamente os 7 Cards (RN01 e UC02) -->
+        <!-- Grade com os 7 Ambientes -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           ${this.rooms.map(room => {
             const statusInfo = SigaRules.getRoomCurrentStatus(room.id, now);
@@ -86,7 +86,7 @@ class SigaRooms {
                     <div class="p-3 bg-slate-100 rounded-xl group-hover:scale-105 transition-transform">
                       ${this.getRoomIconSvg(room.id === 'sala-1' ? 'briefcase' : room.id === 'sala-2' ? 'users' : room.id === 'sala-3' ? 'users-round' : room.id === 'sala-4' ? 'focus' : room.id === 'sala-podcast' ? 'mic' : room.id === 'auditorio' ? 'presentation' : 'sun')}
                     </div>
-                    <!-- Badge de Status em Tempo Real (RN16) -->
+                    <!-- Badge de Status em Tempo Real -->
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${isFree ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
                       <span class="w-2 h-2 rounded-full ${isFree ? 'bg-emerald-500' : 'bg-rose-500'}"></span>
                       ${statusInfo.status.toUpperCase()} AGORA
@@ -123,7 +123,7 @@ class SigaRooms {
                     </div>
                   </div>
 
-                  <!-- Recursos Disponíveis no Ambiente (RN08) -->
+                  <!-- Recursos Disponíveis no Ambiente -->
                   <div class="mt-4">
                     <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-2">Recursos Inclusos:</div>
                     <div class="flex flex-wrap gap-1.5">

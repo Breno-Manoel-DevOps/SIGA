@@ -27,7 +27,7 @@ class SigaSearch {
         <div class="text-center mb-8">
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#151E3B]/10 text-[#151E3B] mb-2">
             <i data-lucide="search" class="w-3.5 h-3.5 text-[#F6A723]"></i>
-            Acompanhamento do Solicitante (RN19)
+            Acompanhamento do Solicitante
           </div>
           <h2 class="text-2xl md:text-3xl font-black text-slate-900">
             Consultar Situação da Reserva
@@ -125,7 +125,7 @@ class SigaSearch {
         <!-- Linha do Tempo do Ciclo de Vida -->
         <div class="p-6 border-b border-slate-100 bg-white">
           <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">
-            Ciclo de Análise da Solicitação (RN09 a RN11)
+            Ciclo de Análise da Solicitação
           </div>
           <div class="grid grid-cols-3 gap-2 text-center text-xs">
             <!-- Passo 1 -->
@@ -187,14 +187,14 @@ class SigaSearch {
           ${res.decidedBy ? `
             <div class="p-4 rounded-2xl border ${isApproved ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950' : 'bg-rose-50/70 border-rose-200 text-rose-950'}">
               <span class="font-bold uppercase tracking-wider text-[11px] block mb-1">
-                Registro de Decisão da Administração (RN10 / RN14):
+                Registro de Decisão da Administração:
               </span>
               <div class="text-xs">
                 Decidido por: <strong>${res.decidedBy}</strong> em <strong>${new Date(res.decidedAt).toLocaleString('pt-BR')}</strong>
               </div>
               ${res.rejectionReason ? `
                 <div class="mt-2 p-3 bg-white/80 rounded-xl border border-rose-200 text-xs text-rose-900">
-                  <strong>Justificativa da Recusa (RN17):</strong> ${res.rejectionReason}
+                  <strong>Justificativa da Recusa:</strong> ${res.rejectionReason}
                 </div>
               ` : ''}
             </div>
@@ -212,7 +212,7 @@ class SigaSearch {
             Visualizar no Calendário
           </button>
 
-          <!-- Se for pendente, permite simular o reenvio (FA01 do UC05) -->
+          <!-- Se for pendente, permite simular o reenvio -->
           ${isPending ? `
             <button 
               type="button" 
@@ -220,7 +220,7 @@ class SigaSearch {
               class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition-colors inline-flex items-center gap-2"
             >
               <i data-lucide="send" class="w-4 h-4"></i>
-              Reenviar Notificação aos Administradores (FA01)
+              Reenviar Notificação aos Administradores
             </button>
           ` : ''}
         </div>
