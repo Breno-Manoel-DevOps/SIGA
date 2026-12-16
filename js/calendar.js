@@ -1,19 +1,27 @@
 /**
  * SIGA - Sistema Integrado de Gestão de Ambientes
- * MVP 1 - UC01: Visualizar Calendário de Locações (Mês e Dia)
+ * Visualização do Calendário Público (Mês e Dia)
  * Instituto Consenso - Convergência em Saúde
  */
 
 class SigaCalendar {
   constructor() {
-    this.currentDate = store.getSimulatedTime();
-    this.selectedDate = new Date(this.currentDate);
-    this.selectedRoomFilter = 'all'; // 'all' ou ID do ambiente
-    this.activeView = 'month'; // 'month' ou 'day'
+    this.selectedDate = store.getNow();
+    this.selectedRoomFilter = 'all';
+    this.activeView = 'month';
+    this.isLoading = false;
+    this.loadError = null;
     this.hours = [];
     for (let h = 7; h <= 23; h++) {
       this.hours.push(`${String(h).padStart(2, '0')}:00`);
     }
+  }
+
+  formatYMD(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
   }
 
   setDate(date) {
@@ -40,23 +48,19 @@ class SigaCalendar {
     return `${monthName.charAt(0).toUpperCase() + monthName.slice(1)} de ${date.getFullYear()}`;
   }
 
-  // Gera array de dias do mês atual para o grid
   getMonthDaysGrid(date) {
     const year = date.getFullYear();
     const month = date.getMonth();
-    
-    // Primeiro dia do mês
+
     const firstDay = new Date(year, month, 1);
-    const startDayOfWeek = firstDay.getDay(); // 0 = Domingo
-    
-    // Último dia do mês
+    const startDayOfWeek = firstDay.getDay();
+
     const lastDay = new Date(year, month + 1, 0);
     const totalDays = lastDay.getDate();
-    
-    // Dias do mês anterior para completar a primeira semana
+
     const prevMonthLastDay = new Date(year, month, 0).getDate();
     const days = [];
-    
+
     for (let i = startDayOfWeek - 1; i >= 0; i--) {
       const d = prevMonthLastDay - i;
       const dayDate = new Date(year, month - 1, d);
@@ -64,23 +68,20 @@ class SigaCalendar {
         date: dayDate,
         dayNum: d,
         isCurrentMonth: false,
-        dateStr: dayDate.toISOString().split('T')[0]
+        dateStr: this.formatYMD(dayDate)
       });
     }
-    
-    // Dias do mês atual
+
     for (let i = 1; i <= totalDays; i++) {
       const dayDate = new Date(year, month, i);
-      const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
       days.push({
         date: dayDate,
         dayNum: i,
         isCurrentMonth: true,
-        dateStr
+        dateStr: this.formatYMD(dayDate)
       });
     }
-    
-    // Dias do próximo mês para completar a grade de 35 ou 42 células
+
     const remaining = (7 - (days.length % 7)) % 7;
     for (let i = 1; i <= remaining; i++) {
       const dayDate = new Date(year, month + 1, i);
@@ -88,29 +89,63 @@ class SigaCalendar {
         date: dayDate,
         dayNum: i,
         isCurrentMonth: false,
-        dateStr: dayDate.toISOString().split('T')[0]
+        dateStr: this.formatYMD(dayDate)
       });
     }
-    
+
     return days;
+  }
+
+  async loadAndRender() {
+    this.isLoading = true;
+    this.loadError = null;
+    this.render();
+
+    try {
+      await store.fetchReservations();
+      this.isLoading = false;
+      this.render();
+    } catch (err) {
+      this.isLoading = false;
+      this.loadError = SIGA_MESSAGES.MSG01;
+      this.render();
+    }
   }
 
   render() {
     const container = document.getElementById('calendar-view-container');
     if (!container) return;
 
-    const rooms = this.selectedRoomFilter === 'all'
-      ? SIGA_ROOMS
-      : SIGA_ROOMS.filter(r => r.id === this.selectedRoomFilter);
-
-    const now = store.getSimulatedTime();
-    const nowDateStr = now.toISOString().split('T')[0];
+    let bodyHtml = '';
+    if (this.isLoading) {
+      bodyHtml = `
+        <div class="py-16 text-center text-slate-500 text-sm flex flex-col items-center justify-center gap-3">
+          <div class="w-8 h-8 border-4 border-slate-200 border-t-[#151E3B] rounded-full animate-spin"></div>
+          <span>Carregando agenda dos ambientes...</span>
+        </div>
+      `;
+    } else if (this.loadError) {
+      bodyHtml = `
+        <div class="py-14 text-center max-w-md mx-auto">
+          <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="wifi-off" class="w-6 h-6"></i>
+          </div>
+          <p class="text-sm font-semibold text-slate-800 mb-2">${escapeHtml(this.loadError)}</p>
+          <p class="text-xs text-slate-500 mb-5">Os horários livres foram ocultados para evitar agendamentos com dados desatualizados.</p>
+          <button id="cal-retry-btn" class="px-5 py-2.5 bg-[#151E3B] hover:bg-[#1E294B] text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-2">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            Tentar novamente
+          </button>
+        </div>
+      `;
+    } else {
+      bodyHtml = this.activeView === 'month' ? this.renderMonthView() : this.renderDayView();
+    }
 
     container.innerHTML = `
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <!-- Barra de Ferramentas do Calendário -->
         <div class="p-4 md:p-6 bg-slate-50 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <!-- Seletor de Mês / Dia e Navegação -->
           <div class="flex items-center gap-2">
             <div class="flex items-center bg-white border border-slate-300 rounded-xl shadow-xs overflow-hidden">
               <button id="cal-prev-btn" class="p-2.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors" title="Anterior">
@@ -128,21 +163,18 @@ class SigaCalendar {
             </h2>
           </div>
 
-          <!-- Controles: Filtro por Ambiente e Alternador Mês/Dia -->
           <div class="flex flex-wrap items-center gap-3">
-            <!-- Filtro de Ambiente -->
             <div class="flex items-center gap-2 bg-white px-3 py-1.5 border border-slate-300 rounded-xl shadow-xs text-sm">
               <i data-lucide="filter" class="w-4 h-4 text-slate-500"></i>
               <label for="cal-room-filter" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Ambiente:</label>
               <select id="cal-room-filter" class="bg-transparent border-none text-slate-800 font-medium focus:ring-0 cursor-pointer pr-4">
                 <option value="all" ${this.selectedRoomFilter === 'all' ? 'selected' : ''}>Todos os Ambientes (7)</option>
                 ${SIGA_ROOMS.map(r => `
-                  <option value="${r.id}" ${this.selectedRoomFilter === r.id ? 'selected' : ''}>${r.name}</option>
+                  <option value="${r.id}" ${this.selectedRoomFilter === r.id ? 'selected' : ''}>${escapeHtml(r.name)}</option>
                 `).join('')}
               </select>
             </div>
 
-            <!-- Alternador de Visão (Mês / Dia) -->
             <div class="inline-flex p-1 bg-slate-200/80 rounded-xl border border-slate-300/60 text-sm">
               <button id="cal-view-month-btn" class="px-3.5 py-1.5 rounded-lg font-medium transition-all ${this.activeView === 'month' ? 'bg-white text-slate-900 shadow-xs font-semibold' : 'text-slate-600 hover:text-slate-900'}">
                 Visão Mês
@@ -151,10 +183,14 @@ class SigaCalendar {
                 Visão Dia
               </button>
             </div>
+
+            <button id="cal-refresh-btn" class="p-2 bg-white border border-slate-300 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-50 shadow-xs transition-colors" title="Atualizar calendário">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </button>
           </div>
         </div>
 
-        <!-- Legenda de Cores Oficial -->
+        <!-- Legenda de Cores -->
         <div class="px-6 py-2.5 bg-slate-100/70 border-b border-slate-200 flex flex-wrap items-center justify-between text-xs font-medium text-slate-600 gap-2">
           <span class="text-slate-500 font-semibold uppercase tracking-wider text-[11px] flex items-center gap-1.5">
             <i data-lucide="palette" class="w-3.5 h-3.5 text-slate-500"></i>
@@ -180,9 +216,8 @@ class SigaCalendar {
           </div>
         </div>
 
-        <!-- Conteúdo da Visão -->
         <div id="cal-main-content" class="p-4 md:p-6">
-          ${this.activeView === 'month' ? this.renderMonthView() : this.renderDayView()}
+          ${bodyHtml}
         </div>
       </div>
     `;
@@ -197,27 +232,24 @@ class SigaCalendar {
     const days = this.getMonthDaysGrid(this.selectedDate);
     const dayNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
     const allReservations = store.getReservations();
-    const now = store.getSimulatedTime();
-    const todayStr = now.toISOString().split('T')[0];
+    const todayStr = store.getBrazilDateString();
 
     return `
       <div class="grid grid-cols-7 gap-px bg-slate-200 rounded-xl overflow-hidden border border-slate-200">
-        <!-- Cabeçalho dos Dias da Semana -->
         ${dayNames.map(d => `
           <div class="bg-slate-100 py-2.5 text-center text-xs font-bold uppercase tracking-wider text-slate-600">
             ${d}
           </div>
         `).join('')}
 
-        <!-- Grade de Células dos Dias -->
         ${days.map(item => {
-          // Filtra reservas do dia
-          let dayReservations = allReservations.filter(r => r.date === item.dateStr);
+          let dayReservations = allReservations.filter(r =>
+            r.date === item.dateStr && (r.status === 'Aprovada' || r.status === 'Pendente')
+          );
           if (this.selectedRoomFilter !== 'all') {
             dayReservations = dayReservations.filter(r => r.roomId === this.selectedRoomFilter);
           }
 
-          // Separa por status
           const approved = dayReservations.filter(r => r.status === 'Aprovada');
           const pending = dayReservations.filter(r => r.status === 'Pendente');
           const isToday = item.dateStr === todayStr;
@@ -239,19 +271,18 @@ class SigaCalendar {
                 ` : ''}
               </div>
 
-              <!-- Badges de Status / Eventos no Dia -->
               <div class="mt-1 space-y-1 overflow-hidden">
                 ${approved.slice(0, 2).map(r => `
-                  <div class="truncate text-[10px] font-medium px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200/80 flex items-center gap-1" title="${r.eventName} (${r.startTime}-${r.endTime})">
+                  <div class="truncate text-[10px] font-medium px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200/80 flex items-center gap-1" title="${escapeHtml(r.eventName)} (${r.startTime}-${r.endTime})">
                     <span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>
-                    <span class="truncate">${r.startTime} ${r.eventName}</span>
+                    <span class="truncate">${r.startTime} ${escapeHtml(r.eventName)}</span>
                   </div>
                 `).join('')}
 
                 ${pending.slice(0, 2).map(r => `
-                  <div class="truncate text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200/80 flex items-center gap-1" title="${r.eventName} (${r.startTime}-${r.endTime}) - Pendente">
+                  <div class="truncate text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200/80 flex items-center gap-1" title="${escapeHtml(r.eventName)} (${r.startTime}-${r.endTime}) - Pendente">
                     <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
-                    <span class="truncate">${r.startTime} ${r.eventName}</span>
+                    <span class="truncate">${r.startTime} ${escapeHtml(r.eventName)}</span>
                   </div>
                 `).join('')}
 
@@ -262,7 +293,6 @@ class SigaCalendar {
                 ` : ''}
               </div>
 
-              <!-- Indicador de livre quando vazio -->
               ${dayReservations.length === 0 && item.isCurrentMonth ? `
                 <div class="text-[11px] text-emerald-600/70 font-medium flex items-center gap-1 mt-auto">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
@@ -277,18 +307,18 @@ class SigaCalendar {
   }
 
   renderDayView() {
-    const dateStr = this.selectedDate.toISOString().split('T')[0];
+    const dateStr = this.formatYMD(this.selectedDate);
     const allReservations = store.getReservations();
     const rooms = this.selectedRoomFilter === 'all'
       ? SIGA_ROOMS
       : SIGA_ROOMS.filter(r => r.id === this.selectedRoomFilter);
 
-    // Filtrar reservas do dia selecionado
-    const dayReservations = allReservations.filter(r => r.date === dateStr);
-    const now = store.getSimulatedTime();
+    const dayReservations = allReservations.filter(r =>
+      r.date === dateStr && (r.status === 'Aprovada' || r.status === 'Pendente')
+    );
+    const nowEpochMs = store.getBrazilEpochMs();
 
-    // Mensagem MSG02 caso não haja nenhuma reserva no dia
-    const hasReservations = dayReservations.some(r => 
+    const hasReservations = dayReservations.some(r =>
       this.selectedRoomFilter === 'all' || r.roomId === this.selectedRoomFilter
     );
 
@@ -301,10 +331,8 @@ class SigaCalendar {
           </div>
         ` : ''}
 
-        <!-- Grid de Horários das 07:00 às 23:59 -->
         <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white shadow-xs">
           <div class="min-w-[850px]">
-            <!-- Linha de Cabeçalho dos Ambientes -->
             <div class="flex border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 uppercase tracking-wider sticky top-0 z-10">
               <div class="calendar-time-col py-3 px-2 text-center border-r border-slate-200 bg-slate-100 text-slate-500">
                 Horário
@@ -312,7 +340,7 @@ class SigaCalendar {
               ${rooms.map(room => `
                 <div class="flex-1 calendar-room-col py-3 px-3 border-r border-slate-200 last:border-r-0">
                   <div class="flex items-center justify-between">
-                    <span class="font-bold text-slate-900">${room.name}</span>
+                    <span class="font-bold text-slate-900">${escapeHtml(room.name)}</span>
                     <span class="text-[10px] text-slate-500 font-normal">Cap. ${room.capacity}</span>
                   </div>
                   <div class="text-[10px] text-slate-500 font-normal truncate mt-0.5">
@@ -322,65 +350,54 @@ class SigaCalendar {
               `).join('')}
             </div>
 
-            <!-- Linhas dos Horários (07:00 até 23:00) -->
             <div class="divide-y divide-slate-100">
               ${this.hours.map(hourStr => {
                 const hourMinutes = SigaRules.timeStringToMinutes(hourStr);
-                const nextHourStr = `${String(parseInt(hourStr.slice(0, 2)) + 1).padStart(2, '0')}:00`;
                 const nextHourMinutes = hourMinutes + 60;
 
                 return `
                   <div class="flex items-stretch min-h-[54px] hover:bg-slate-50/30">
-                    <!-- Coluna do Horário -->
                     <div class="calendar-time-col py-2 px-2 text-center text-xs font-semibold text-slate-500 border-r border-slate-200 bg-slate-50/70 flex items-center justify-center">
                       ${hourStr}
                     </div>
 
-                    <!-- Colunas dos Ambientes para este Horário -->
                     ${rooms.map(room => {
-                      // Verifica se há reserva cobrindo este slot de 1 hora
                       const activeRes = dayReservations.find(r => {
                         if (r.roomId !== room.id) return false;
-                        if (r.status !== 'Aprovada' && r.status !== 'Pendente') return false;
                         const rStart = SigaRules.timeStringToMinutes(r.startTime);
                         const rEnd = SigaRules.timeStringToMinutes(r.endTime);
-                        // Interseção com o bloco horário atual
                         return (hourMinutes < rEnd && nextHourMinutes > rStart);
                       });
 
-                      // Verifica se o slot está no passado ou viola antecedência mínima
-                      const slotDate = SigaRules.parseDateTime(dateStr, hourStr);
-                      const isPast = slotDate < now;
-                      const noticeCheck = SigaRules.validateMinimumNotice(room.id, dateStr, hourStr, now);
+                      const slotEpochMs = SigaRules.parseDateTimeAsBrazilEpochMs(dateStr, hourStr);
+                      const isPast = slotEpochMs !== null && slotEpochMs < nowEpochMs;
+                      const noticeCheck = SigaRules.validateMinimumNotice(room.id, dateStr, hourStr, nowEpochMs);
                       const isNoticeViolated = !noticeCheck.valid;
 
                       if (activeRes) {
                         const isApproved = activeRes.status === 'Aprovada';
-                        const isPending = activeRes.status === 'Pendente';
-                        const isStartSlot = SigaRules.timeStringToMinutes(activeRes.startTime) >= hourMinutes && SigaRules.timeStringToMinutes(activeRes.startTime) < nextHourMinutes;
 
                         return `
                           <div class="flex-1 calendar-room-col p-1.5 border-r border-slate-200 last:border-r-0 relative group">
                             <div 
-                              data-res-protocol="${activeRes.protocol}"
+                              data-res-protocol="${escapeHtml(activeRes.protocol)}"
                               class="w-full h-full p-2 rounded-lg cursor-pointer transition-all border ${isApproved ? 'bg-rose-50 border-rose-300 text-rose-900 hover:bg-rose-100/80' : 'bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100/80 animate-soft-pulse'} flex flex-col justify-center"
-                              title="${activeRes.eventName} (${activeRes.startTime} às ${activeRes.endTime}) - Clique para detalhes"
+                              title="${escapeHtml(activeRes.eventName)} (${activeRes.startTime} às ${activeRes.endTime}) - Clique para detalhes"
                             >
                               <div class="flex items-center justify-between gap-1">
-                                <span class="font-bold text-xs truncate">${activeRes.eventName}</span>
+                                <span class="font-bold text-xs truncate">${escapeHtml(activeRes.eventName)}</span>
                                 <span class="text-[10px] font-bold px-1.5 py-0.2 rounded-full ${isApproved ? 'bg-rose-600 text-white' : 'bg-amber-500 text-white'}">
                                   ${isApproved ? 'Aprovada' : 'Pendente'}
                                 </span>
                               </div>
                               <div class="text-[11px] opacity-80 mt-0.5 flex items-center justify-between">
                                 <span>${activeRes.startTime} - ${activeRes.endTime}</span>
-                                <span class="text-[10px] font-mono">${activeRes.protocol}</span>
+                                <span class="text-[10px] font-mono">${escapeHtml(activeRes.protocol)}</span>
                               </div>
                             </div>
                           </div>
                         `;
                       } else if (isPast || isNoticeViolated) {
-                        // RN16: Cinza = Indisponível
                         const reason = isPast ? 'Horário já passou' : `Antecedência mínima necessária: ${room.minNoticeLabel}`;
                         return `
                           <div class="flex-1 calendar-room-col p-1 border-r border-slate-200 last:border-r-0 bg-slate-100/60" title="${reason}">
@@ -393,7 +410,6 @@ class SigaCalendar {
                           </div>
                         `;
                       } else {
-                        // RN16: Verde = Livre (FA03: Iniciar solicitação ao clicar)
                         return `
                           <div class="flex-1 calendar-room-col p-1 border-r border-slate-200 last:border-r-0">
                             <button 
@@ -424,10 +440,19 @@ class SigaCalendar {
   }
 
   bindEvents() {
-    // Navegação anterior / próximo / hoje
     const prevBtn = document.getElementById('cal-prev-btn');
     const nextBtn = document.getElementById('cal-next-btn');
     const todayBtn = document.getElementById('cal-today-btn');
+    const retryBtn = document.getElementById('cal-retry-btn');
+    const refreshBtn = document.getElementById('cal-refresh-btn');
+
+    if (retryBtn) {
+      retryBtn.onclick = () => this.loadAndRender();
+    }
+
+    if (refreshBtn) {
+      refreshBtn.onclick = () => this.loadAndRender();
+    }
 
     if (prevBtn) {
       prevBtn.onclick = () => {
@@ -453,12 +478,11 @@ class SigaCalendar {
 
     if (todayBtn) {
       todayBtn.onclick = () => {
-        this.selectedDate = new Date(store.getSimulatedTime());
+        this.selectedDate = store.getNow();
         this.render();
       };
     }
 
-    // Filtro por ambiente (FA02 do UC01)
     const filterSelect = document.getElementById('cal-room-filter');
     if (filterSelect) {
       filterSelect.onchange = (e) => {
@@ -466,7 +490,6 @@ class SigaCalendar {
       };
     }
 
-    // Alternador Mês / Dia
     const monthViewBtn = document.getElementById('cal-view-month-btn');
     const dayViewBtn = document.getElementById('cal-view-day-btn');
 
@@ -477,7 +500,6 @@ class SigaCalendar {
       dayViewBtn.onclick = () => this.setView('day');
     }
 
-    // Clique na célula do mês para abrir a visão do dia (Fluxo Principal 4 e 5 do UC01)
     document.querySelectorAll('.cal-month-cell').forEach(cell => {
       cell.onclick = () => {
         const dateStr = cell.getAttribute('data-date');
@@ -489,20 +511,17 @@ class SigaCalendar {
       };
     });
 
-    // Clique em slot livre na visão dia -> FA03 Iniciar solicitação pré-preenchida
     document.querySelectorAll('[data-action="book-slot"]').forEach(btn => {
       btn.onclick = (e) => {
         e.stopPropagation();
         const roomId = btn.getAttribute('data-room-id');
         const date = btn.getAttribute('data-date');
         const startTime = btn.getAttribute('data-start-time');
-        
-        // Calcula fim sugerido (+ 1 hora ou até 23:59)
+
         const startMin = SigaRules.timeStringToMinutes(startTime);
         const endMin = Math.min(startMin + 60, SigaRules.timeStringToMinutes('23:59'));
         const endTime = SigaRules.minutesToTimeString(endMin);
 
-        // Dispara evento para o UC03
         window.app.openBookingForm({
           roomId,
           date,
@@ -512,7 +531,6 @@ class SigaCalendar {
       };
     });
 
-    // Clique em reserva existente para exibir detalhes completos
     document.querySelectorAll('[data-res-protocol]').forEach(el => {
       el.onclick = (e) => {
         e.stopPropagation();

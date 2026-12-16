@@ -1,44 +1,17 @@
 # SIGA – Sistema Integrado de Gestão de Ambientes
-## MVP 1 – Frontend | Instituto Consenso (Convergência em Saúde)
-### Curso de Análise e Desenvolvimento de Sistemas (ADS) · Projeto Integrador 1
+## Produção · Instituto Consenso (Convergência em Saúde)
 
 ![Logo Instituto Consenso](assets/logo.png)
 
 ---
 
-## 📌 1. Visão Geral do Projeto
+## 📌 1. Visão Geral
 
-O **SIGA (Sistema Integrado de Gestão de Ambientes)** é uma solução desenvolvida para a gestão e locação dos **7 ambientes físicos** do **Instituto Consenso**. 
-
-No **MVP 1**, o frontend implementa fielmente todas as regras de negócio, fluxos de uso e histórias de usuário, gerenciando disponibilidades, reservas, validações de capacidade e antecedência mínima, e o fluxo de aprovação descentralizada por e-mail realizada pelos 3 administradores institucionais.
+O **SIGA (Sistema Integrado de Gestão de Ambientes)** gerencia as reservas dos **7 espaços físicos** do **Instituto Consenso**, com persistência em banco de dados PostgreSQL (**Supabase**), APIs serverless na **Vercel** e envio de notificações e links de autorização via **Resend** diretamente para **`Contato@institutoconsenso.org.br`**.
 
 ---
 
-## 🚀 2. Como Executar o Frontend
-
-O projeto foi construído utilizando tecnologias modernas (**HTML5**, **Tailwind CSS**, **Lucide Icons** e **JavaScript ES6+** modular), sem necessidade de instalação de dependências pesadas (`npm`, `yarn` ou `node_modules`).
-
-### Opção 1: Via Servidor Local Python (Recomendado)
-No terminal, dentro da pasta raiz do projeto (`SIGA`):
-```bash
-python3 -m http.server 8000
-```
-Em seguida, abra o navegador em:
-👉 **`http://localhost:8000`**
-
-### Opção 2: Publicação na Vercel (100% Configurado e Pronto)
-O projeto já conta com o arquivo `vercel.json` e `package.json` devidamente ajustados para deploy estático na Vercel:
-1. Acesse **[vercel.com](https://vercel.com)** e faça login.
-2. Clique em **"Add New..."** ➔ **"Project"**.
-3. Importe o repositório GitHub do projeto (`SIGA`).
-4. Clique diretamente em **"Deploy"** (não é necessário alterar nenhuma configuração de build ou variáveis de ambiente).
-
-### Opção 3: Abertura Direta
-Você pode simplesmente dar um **duplo clique** no arquivo `index.html` ou abri-lo diretamente em qualquer navegador web moderno (Google Chrome, Firefox, Edge, Safari). Os arquivos de biblioteca (`tailwind.js` e `lucide.min.js`) estão inclusos localmente na pasta `vendor/` para funcionamento 100% offline!
-
----
-
-## 🏛️ 3. Ambientes Gerenciados
+## 🏛️ 2. Ambientes Gerenciados
 
 | Ambiente | Capacidade Máxima | Antecedência Mínima | Videoconferência | Gravação ao Vivo | Transmissão |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -52,67 +25,45 @@ Você pode simplesmente dar um **duplo clique** no arquivo `index.html` ou abri-
 
 ---
 
-## 🎨 4. Cores do Calendário
+## ⚙️ 3. Arquitetura de Produção
 
-* 🟢 **Verde (`#10B981`):** Horário **Livre**. Ao clicar na visão diária, abre imediatamente o formulário de reserva pré-preenchido.
-* 🟡 **Amarelo (`#F59E0B`):** Horário **Pendente**. Reserva registrada aguardando liberação de um administrador. Bloqueia o horário contra novas solicitações.
-* 🔴 **Vermelho (`#EF4444`):** Horário **Aprovado / Ocupado**. Reserva confirmada por um administrador.
-* ⚪ **Cinza (`#94A3B8`):** Horário **Indisponível** (horário no passado ou que não cumpre a antecedência mínima necessária do ambiente).
-
----
-
-## 📋 5. Funcionalidades Principais
-
-* **Visualizar Calendário de Locações:** Visões de Mês e Dia (07:00 às 23:59), filtro por ambiente, alternador de meses e clique direto no horário livre para pré-preenchimento.
-* **Listar Ambientes:** Cards com os 7 ambientes, status atual em tempo real calculado dinamicamente, capacidade, antecedência, tags de recursos, atalho de agendamento e filtro de agenda.
-* **Solicitar Reserva de Ambiente:** Formulário com validação em tempo real de horários, regras de antecedência, lotação máxima, recursos permitidos por ambiente, geração de protocolo sequencial `SIGA-AAAA-NNN`.
-* **Validar e Bloquear Conflito de Horário:** Algoritmo que impede sobreposição no mesmo ambiente (`início_novo < fim_existente && fim_novo > início_existente`), permitindo reservas adjacentes (ex: 10:00–11:00 e 11:00–12:00).
-* **Notificar Administradores da Solicitação:** Emissão de notificações aos 3 administradores contendo tokens de segurança individuais.
-* **Aprovar ou Recusar Reserva por E-mail:** Tela de decisão acionada por link único. Ao aprovar, status passa para Aprovado; ao recusar, exige motivo obrigatório e libera o horário no calendário. Links dos outros administradores são invalidados imediatamente.
-* **Registrar Decisão por E-mail aos Administradores:** Exibição do comprovante com resultado, quem decidiu, data/hora e justificativa.
+- **Frontend:** HTML5, Tailwind CSS, Lucide Icons e JavaScript ES6+ modular.
+- **Backend (Vercel Serverless Functions em `api/`):**
+  - `GET /api/reservations` — lista reservas públicas e consulta por protocolo (`?protocol=SIGA-AAAA-NNN`).
+  - `POST /api/reservations` — valida regras de negócio (horário de Brasília), verifica conflito atomicamente, gera protocolo único e dispara o e-mail de autorização para `Contato@institutoconsenso.org.br`.
+  - `GET /api/decision` & `POST /api/decision` — validação segura por token único e aprovação/recusa sem login com disparo de comprovante por e-mail.
+  - `POST /api/resend` — reenvio manual de notificação para reservas pendentes.
+  - `GET /api/health` — diagnóstico de conexão com Supabase e Resend.
+- **Banco de Dados:** Supabase (PostgreSQL) com funções atômicas (`create_reservation_atomic` e `decide_reservation_atomic`) para evitar reservas simultâneas conflitantes.
+- **E-mails:** Resend enviando para `Contato@institutoconsenso.org.br`.
 
 ---
 
-## 📬 6. Recursos Exclusivos para Apresentação
+## 🚀 4. Configuração para Colocar no Ar (Passo a Passo)
 
-1. **Central de E-mails dos Administradores:**
-   - Permite alternar entre os 3 administradores cadastrados (*Dra. Camila Mendes*, *Dr. Roberto Silva* e *Marcos Vinicius*).
-   - Renderiza os e-mails com botões de **Aprovar** e **Recusar** contendo tokens exclusivos.
-   - Permite testar na prática a invalidação de links (quando um aprova, os outros recebem a mensagem informando que a solicitação já foi analisada).
-2. **Consulta por Protocolo:**
-   - Permite ao solicitante acompanhar o status da sua solicitação através de uma linha do tempo (Pendente, Aprovada ou Recusada com justificativa).
-3. **Controlador de Instante Simulado:**
-   - Na barra superior, há um relógio simulador. O avaliador pode alterar o horário do sistema para demonstrar na hora as regras de antecedência de 30 min (Salas 1 a 4) e 24h (Auditório, Varanda e Podcast).
-4. **Restaurar Dados:**
-   - Botão para resetar o LocalStorage e voltar aos dados semente de demonstração a qualquer momento.
+### Passo 1: Criar o Banco no Supabase
+1. Acesse [supabase.com](https://supabase.com) e crie um novo projeto.
+2. No menu lateral, entre em **SQL Editor** ➔ **New query**.
+3. Copie todo o conteúdo do arquivo [`supabase/schema.sql`](supabase/schema.sql), cole no editor e clique em **Run**.
+4. Vá em **Project Settings** ➔ **API** e copie:
+   - **Project URL** (`SUPABASE_URL`)
+   - **service_role secret** (`SUPABASE_SERVICE_ROLE_KEY`)
 
----
+### Passo 2: Configurar o Envio de E-mails no Resend
+1. Acesse [resend.com](https://resend.com) e crie sua conta.
+2. Gere uma chave em **API Keys** (`RESEND_API_KEY`).
+3. Em **Domains**, adicione e valide o domínio `institutoconsenso.org.br` (inserindo os registros DNS SPF/DKIM) para poder enviar usando `siga@institutoconsenso.org.br` para `Contato@institutoconsenso.org.br`.
+   > **Nota:** Enquanto o domínio não estiver verificado no DNS, o Resend permite testar apenas enviando de `onboarding@resend.dev` para o e-mail cadastrado na própria conta Resend.
 
-## 📂 7. Estrutura de Arquivos
+### Passo 3: Variáveis de Ambiente na Vercel
+No painel do projeto na **Vercel** ➔ **Settings** ➔ **Environment Variables**, cadastre:
 
-```
-SIGA/
-├── index.html              # Estrutura principal e layouts das telas
-├── README.md               # Documentação técnica e de uso
-├── assets/
-│   └── logo.png            # Logo oficial do Instituto Consenso
-├── css/
-│   └── styles.css          # Cores institucionais, status e animações
-├── vendor/
-│   ├── tailwind.js         # Tailwind CSS para funcionamento offline
-│   └── lucide.min.js       # Ícones SVG offline
-└── js/
-    ├── data.js             # 7 ambientes, 3 admins, mensagens do sistema, store
-    ├── rules.js            # Regras de negócio, validação e antecedência
-    ├── calendar.js         # Visão Mês e Visão Dia do Calendário
-    ├── rooms.js            # 7 cards de ambientes e status em tempo real
-    ├── booking.js          # Formulário de solicitação e modal de confirmação
-    ├── decision.js         # Tela de aprovação/recusa por token
-    ├── search.js           # Consulta por protocolo para o solicitante
-    ├── email-simulator.js  # Central de e-mails institucionais dos administradores
-    └── app.js              # Roteador, controlador de instantes e notificações
-```
+| Variável | Valor |
+| :--- | :--- |
+| `SUPABASE_URL` | URL do seu projeto no Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | Chave `service_role` do Supabase |
+| `RESEND_API_KEY` | Sua API Key do Resend |
+| `EMAIL_FROM` | `SIGA Instituto Consenso <siga@institutoconsenso.org.br>` |
+| `ADMIN_EMAIL` | `Contato@institutoconsenso.org.br` |
 
----
-
-*Desenvolvido para a matéria de Projeto Integrador 1 — Análise e Desenvolvimento de Sistemas.*
+Após salvar as variáveis, faça um **Redeploy** na Vercel (ou push na branch `main`) e acesse `/api/health` no seu domínio para confirmar `"ok": true`.

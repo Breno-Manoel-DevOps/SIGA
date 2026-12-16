@@ -1,77 +1,107 @@
 /**
  * SIGA - Sistema Integrado de Gestão de Ambientes
- * MVP 1 - UC06: Aprovar ou Recusar Reserva por E-mail (Sem Login)
- *        UC07: Registrar Decisão por E-mail aos Administradores
+ * Tela de Autorização por Link de E-mail (Sem Login)
  * Instituto Consenso - Convergência em Saúde
  */
 
 class SigaDecision {
   constructor() {
     this.currentToken = null;
-    this.currentAction = null; // 'aprovar' ou 'recusar'
+    this.currentAction = null;
+    this.isLoading = false;
+    this.isSubmitting = false;
+    this.payload = null;
   }
 
-  loadFromUrl(token, action) {
+  async loadFromUrl(token, action) {
     this.currentToken = token;
     this.currentAction = action;
+    this.payload = null;
+
+    if (!this.currentToken) {
+      this.isLoading = false;
+      this.render();
+      return;
+    }
+
+    this.isLoading = true;
     this.render();
+
+    try {
+      this.payload = await store.fetchDecisionByToken(this.currentToken);
+    } catch (err) {
+      this.payload = { ok: false, status: 500, error: 'Erro ao conectar ao servidor.' };
+    } finally {
+      this.isLoading = false;
+      this.render();
+    }
   }
 
   render() {
     const container = document.getElementById('decision-view-container');
     if (!container) return;
 
-    // Se nenhum token foi fornecido
     if (!this.currentToken) {
       container.innerHTML = this.renderErrorCard(
-        'Nenhum Link Selecionado',
-        'Para acessar a tela de decisão de um administrador, utilize o link recebido no e-mail institucional ou selecione uma notificação na Central de E-mails.',
+        'Link de Autorização Ausente',
+        'Acesse esta página diretamente pelo botão "Aprovar Reserva" ou "Recusar Reserva" no e-mail enviado para Contato@institutoconsenso.org.br.',
         'help-circle'
       );
       if (window.lucide) lucide.createIcons();
       return;
     }
 
-    // Busca reserva e administrador correspondente pelo token
-    const tokenData = store.findByToken(this.currentToken);
+    if (this.isLoading) {
+      container.innerHTML = `
+        <div class="max-w-xl mx-auto bg-white rounded-3xl p-12 border border-slate-200 shadow-sm text-center text-slate-500 text-sm flex flex-col items-center gap-3">
+          <div class="w-8 h-8 border-4 border-slate-200 border-t-[#151E3B] rounded-full animate-spin"></div>
+          <span>Validando link de autorização...</span>
+        </div>
+      `;
+      return;
+    }
 
-    // FE01 / MSG21: Link inválido
-    if (!tokenData) {
+    const data = this.payload || {};
+
+    if (data.errorCode === 'INVALID_TOKEN' || data.status === 404) {
       container.innerHTML = this.renderErrorCard(
         'Link Inválido ou Inexistente',
-        SIGA_MESSAGES.MSG21 + ' Este link de segurança não foi localizado ou pertence a uma reserva excluída.',
+        SIGA_MESSAGES.MSG21 + ' Este link de segurança não foi localizado.',
         'shield-alert'
       );
       if (window.lucide) lucide.createIcons();
       return;
     }
 
-    const { reservation: res, admin, token } = tokenData;
-    const room = SIGA_ROOMS.find(r => r.id === res.roomId) || { name: res.roomId };
-    const now = store.getSimulatedTime();
-
-    // FE03 / MSG22: Horário de início já passou sem decisão -> Expirada
-    const startDateTime = SigaRules.parseDateTime(res.date, res.startTime);
-    if (res.status === 'Pendente' && startDateTime && startDateTime < now) {
-      // Atualiza reserva para expirada
-      store.updateReservation(res.protocol, {
-        status: 'Expirada',
-        decidedAt: now.toISOString(),
-        notes: (res.notes || '') + ' [Expirada automaticamente pois o horário de início foi ultrapassado]'
-      });
-
+    if (data.errorCode === 'EXPIRED' || data.status === 410) {
+      const res = data.reservation;
+      const details = res ? ` O evento estava previsto para ${res.date.split('-').reverse().join('/')} às ${res.startTime}.` : '';
       container.innerHTML = this.renderErrorCard(
         'Solicitação Expirada',
-        SIGA_MESSAGES.MSG22 + ` O evento estava previsto para iniciar em ${res.date} às ${res.startTime}.`,
-        'clock-alert'
+        SIGA_MESSAGES.MSG22 + details,
+        'clock'
       );
       if (window.lucide) lucide.createIcons();
       return;
     }
 
-    // FE02 / MSG20: Reserva já decidida por outro administrador
-    if (res.status !== 'Pendente') {
-      const decidedDateFormatted = res.decidedAt ? new Date(res.decidedAt).toLocaleString('pt-BR') : 'Data não registrada';
+    if (!data.ok || !data.reservation) {
+      container.innerHTML = this.renderErrorCard(
+        'Erro ao Carregar Solicitação',
+        data.error || 'Não foi possível carregar os dados desta reserva. Tente novamente.',
+        'alert-triangle'
+      );
+      if (window.lucide) lucide.createIcons();
+      return;
+    }
+
+    const res = data.reservation;
+    const room = SIGA_ROOMS.find(r => r.id === res.roomId) || { name: res.roomId };
+
+    if (data.alreadyDecided || res.status !== 'Pendente') {
+      const decidedDateFormatted = res.decidedAt
+        ? new Date(res.decidedAt).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })
+        : 'Data não registrada';
       const isApproved = res.status === 'Aprovada';
       const isRejected = res.status === 'Recusada';
 
@@ -82,38 +112,38 @@ class SigaDecision {
           </div>
 
           <span class="inline-block px-3 py-1 rounded-full text-xs font-bold ${isApproved ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-800'} mb-2">
-            Status Atual: ${res.status}
+            Status Atual: ${escapeHtml(res.status)}
           </span>
 
           <h3 class="text-xl font-bold text-slate-900 mb-2">
-            Decisão já Registrada!
+            Decisão Registrada
           </h3>
 
           <p class="text-sm text-slate-600 mb-6">
-            ${SIGA_MESSAGES.MSG20(res.decidedBy || 'outro administrador', decidedDateFormatted)}
+            ${escapeHtml(data.message || SIGA_MESSAGES.MSG20(res.decidedBy || SIGA_APPROVER_EMAIL, decidedDateFormatted))}
           </p>
 
           ${isRejected && res.rejectionReason ? `
             <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-left text-xs mb-6">
               <span class="font-bold text-slate-700 block mb-1">Motivo da Recusa Registrado:</span>
-              <p class="text-slate-600 italic">"${res.rejectionReason}"</p>
+              <p class="text-slate-600 italic">"${escapeHtml(res.rejectionReason)}"</p>
             </div>
           ` : ''}
 
-          <div class="flex justify-center gap-3">
+          <div class="flex flex-wrap justify-center gap-3">
             <button 
-              onclick="window.app.navigateToCalendar('${res.roomId}')"
+              onclick="window.app.navigateToCalendar('${escapeHtml(res.roomId)}', '${escapeHtml(res.date)}')"
               class="px-5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors inline-flex items-center gap-2"
             >
               <i data-lucide="calendar" class="w-4 h-4"></i>
               Ver no Calendário
             </button>
             <button 
-              onclick="window.app.navigateToEmailSimulator('${res.protocol}')"
+              onclick="window.app.navigateToSearch('${escapeHtml(res.protocol)}')"
               class="px-5 py-2.5 rounded-xl bg-[#151E3B] text-white text-xs font-bold hover:bg-[#1E294B] transition-colors inline-flex items-center gap-2"
             >
-              <i data-lucide="mail" class="w-4 h-4 text-[#F6A723]"></i>
-              Ver Registro de E-mail
+              <i data-lucide="search" class="w-4 h-4 text-[#F6A723]"></i>
+              Consultar Protocolo
             </button>
           </div>
         </div>
@@ -122,27 +152,26 @@ class SigaDecision {
       return;
     }
 
-    // Tela de Decisão Ativa (UC06)
     container.innerHTML = `
       <div class="max-w-3xl mx-auto">
         <!-- Banner de Autenticação Segura -->
-        <div class="mb-6 bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between gap-4">
+        <div class="mb-6 bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">
-              ${admin ? admin.avatar : 'AD'}
+            <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0">
+              IC
             </div>
             <div>
               <div class="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
                 <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
-                Autenticado via Token Único de E-mail (Acesso Seguro)
+                Acesso Seguro de Autorização
               </div>
               <div class="text-xs text-emerald-800">
-                Administrador: <strong>${admin ? admin.name : 'Administrador'}</strong> (${admin ? admin.role : 'Consenso'})
+                Caixa autorizadora: <strong>${SIGA_APPROVER_EMAIL}</strong>
               </div>
             </div>
           </div>
-          <span class="text-[11px] font-mono text-emerald-700 bg-white/80 px-2 py-1 rounded border border-emerald-200">
-            ${token.slice(0, 18)}...
+          <span class="text-[11px] font-mono text-emerald-700 bg-white/80 px-2.5 py-1 rounded border border-emerald-200 self-start sm:self-center">
+            Protocolo ${escapeHtml(res.protocol)}
           </span>
         </div>
 
@@ -155,44 +184,42 @@ class SigaDecision {
                 Aguardando Decisão
               </span>
               <h2 class="text-2xl font-bold text-slate-900">
-                ${res.eventName}
+                ${escapeHtml(res.eventName)}
               </h2>
               <p class="text-xs text-slate-500 mt-1">
-                Protocolo: <strong class="font-mono text-slate-700">${res.protocol}</strong> · Registrado em ${new Date(res.createdAt).toLocaleDateString('pt-BR')}
+                Protocolo: <strong class="font-mono text-slate-700">${escapeHtml(res.protocol)}</strong> · Registrado em ${new Date(res.createdAt).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}
               </p>
             </div>
 
-            <div class="text-right">
+            <div class="md:text-right">
               <span class="text-xs text-slate-400 block uppercase font-bold">Ambiente</span>
-              <span class="text-lg font-black text-[#151E3B]">${room.name}</span>
+              <span class="text-lg font-black text-[#151E3B]">${escapeHtml(room.name)}</span>
             </div>
           </div>
 
-          <!-- Dados Detalhados da Solicitação -->
           <div class="p-6 md:p-8 space-y-6">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
               <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                 <span class="font-bold text-slate-500 uppercase tracking-wider block mb-2">Data e Horários</span>
                 <div class="text-sm font-semibold text-slate-800 mb-1">
-                  📅 ${res.date.split('-').reverse().join('/')}
+                  ${escapeHtml(res.date.split('-').reverse().join('/'))}
                 </div>
                 <div class="text-slate-600">
-                  ⏰ Das <strong>${res.startTime}</strong> às <strong>${res.endTime}</strong> (07:00–23:59)
+                  Das <strong>${escapeHtml(res.startTime)}</strong> às <strong>${escapeHtml(res.endTime)}</strong>
                 </div>
               </div>
 
               <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                 <span class="font-bold text-slate-500 uppercase tracking-wider block mb-2">Responsável & Lotação</span>
                 <div class="text-sm font-semibold text-slate-800 mb-1">
-                  👤 ${res.requesterName}
+                  ${escapeHtml(res.requesterName)}
                 </div>
                 <div class="text-slate-600">
-                  ✉️ ${res.requesterEmail} · 👥 <strong>${res.participants} pessoas</strong>
+                  ${escapeHtml(res.requesterEmail || res.requesterEmailMasked || '')} · <strong>${res.participants} pessoas</strong>
                 </div>
               </div>
             </div>
 
-            <!-- Recursos Audiovisuais Solicitados -->
             <div>
               <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">
                 Recursos Multimídia Solicitados:
@@ -219,19 +246,29 @@ class SigaDecision {
               </div>
             </div>
 
-            <!-- Observações -->
             ${res.notes ? `
               <div>
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1">
                   Observações do Solicitante:
                 </span>
                 <p class="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                  ${res.notes}
+                  ${escapeHtml(res.notes)}
                 </p>
               </div>
             ` : ''}
 
-            <!-- Formulário de Recusa (visível quando ação for recusar) -->
+            <div>
+              <label for="decided-by-name" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                Responsável pela Decisão (Opcional)
+              </label>
+              <input
+                type="text"
+                id="decided-by-name"
+                placeholder="Ex.: Cíntia / Administração (padrão: Administração)"
+                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#151E3B]"
+              />
+            </div>
+
             <div id="rejection-form-container" class="${this.currentAction === 'recusar' ? '' : 'hidden'} bg-rose-50/60 border border-rose-200 p-5 rounded-2xl">
               <label for="rejection-reason" class="block text-xs font-bold text-rose-950 uppercase tracking-wider mb-1">
                 Motivo da Recusa (Obrigatório) *
@@ -239,38 +276,35 @@ class SigaDecision {
               <textarea 
                 id="rejection-reason" 
                 rows="3" 
-                placeholder="Descreva detalhadamente o motivo para recusa da reserva (ex.: manutenção técnica agendada para a data, indisponibilidade de equipe de apoio)..."
+                placeholder="Descreva o motivo para recusa da reserva..."
                 class="w-full px-3 py-2 bg-white border border-rose-300 rounded-xl text-xs text-slate-900 focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
               ></textarea>
               <p class="text-[11px] text-rose-800 mt-1">
-                O motivo informado será registrado e encaminhado aos administradores no e-mail de fechamento.
+                O motivo informado será registrado e enviado no comprovante de decisão para ${SIGA_APPROVER_EMAIL}.
               </p>
             </div>
           </div>
 
-          <!-- Rodapé com Botões de Aprovação e Recusa -->
           <div class="p-6 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="text-xs text-slate-500 flex items-center gap-1.5">
               <i data-lucide="info" class="w-4 h-4 text-slate-400"></i>
-              A primeira decisão registrada prevalece.
+              Ao confirmar, o calendário público será atualizado imediatamente.
             </div>
 
             <div class="flex items-center gap-3 w-full sm:w-auto">
-              <!-- Botão Recusar -->
               <button 
                 type="button" 
                 id="decision-reject-btn"
-                class="flex-1 sm:flex-none px-6 py-2.5 rounded-xl border border-rose-300 bg-white hover:bg-rose-50 text-rose-700 text-xs font-bold transition-colors flex items-center justify-center gap-2"
+                class="flex-1 sm:flex-none px-6 py-2.5 rounded-xl border border-rose-300 bg-white hover:bg-rose-50 text-rose-700 text-xs font-bold transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 <i data-lucide="x" class="w-4 h-4"></i>
                 <span>Recusar Reserva</span>
               </button>
 
-              <!-- Botão Aprovar -->
               <button 
                 type="button" 
                 id="decision-approve-btn"
-                class="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
+                class="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 <i data-lucide="check" class="w-4 h-4"></i>
                 <span>Confirmar Aprovação</span>
@@ -281,26 +315,26 @@ class SigaDecision {
       </div>
     `;
 
-    this.bindEvents(res, admin);
+    this.bindEvents();
     if (window.lucide) lucide.createIcons();
   }
 
-  bindEvents(res, admin) {
+  bindEvents() {
     const approveBtn = document.getElementById('decision-approve-btn');
     const rejectBtn = document.getElementById('decision-reject-btn');
     const rejectionContainer = document.getElementById('rejection-form-container');
     const rejectionInput = document.getElementById('rejection-reason');
+    const decidedByInput = document.getElementById('decided-by-name');
 
     if (approveBtn) {
       approveBtn.onclick = () => {
-        // Confirmação de aprovação (Fluxo Principal passo 4 do UC06)
-        this.executeDecision(res, admin, 'Aprovada', null);
+        const decidedBy = decidedByInput ? decidedByInput.value.trim() : '';
+        this.executeDecision('aprovar', null, decidedBy);
       };
     }
 
     if (rejectBtn) {
       rejectBtn.onclick = () => {
-        // Se o container de motivo ainda estiver oculto, exibe ele primeiro
         if (rejectionContainer.classList.contains('hidden')) {
           rejectionContainer.classList.remove('hidden');
           if (rejectionInput) rejectionInput.focus();
@@ -308,7 +342,6 @@ class SigaDecision {
           return;
         }
 
-        // Validação de motivo obrigatório (RN17 / FE04 / MSG19)
         const reason = rejectionInput ? rejectionInput.value.trim() : '';
         if (!reason) {
           window.app.showToast('error', SIGA_MESSAGES.MSG19);
@@ -316,42 +349,71 @@ class SigaDecision {
           return;
         }
 
-        this.executeDecision(res, admin, 'Recusada', reason);
+        const decidedBy = decidedByInput ? decidedByInput.value.trim() : '';
+        this.executeDecision('recusar', reason, decidedBy);
       };
     }
   }
 
-  executeDecision(res, admin, outcome, rejectionReason) {
-    const now = store.getSimulatedTime();
-    const adminName = admin ? admin.name : 'Administrador';
+  async executeDecision(action, rejectionReason, decidedBy) {
+    if (this.isSubmitting) return;
+    this.isSubmitting = true;
 
-    // Invalidação dos tokens dos demais administradores (RN10)
-    const updatedTokens = {};
-    for (const [key, val] of Object.entries(res.adminTokens || {})) {
-      if (admin && key === admin.id) {
-        updatedTokens[key] = val + '_used';
-      } else {
-        updatedTokens[key] = val + '_invalidated';
+    const approveBtn = document.getElementById('decision-approve-btn');
+    const rejectBtn = document.getElementById('decision-reject-btn');
+    if (approveBtn) approveBtn.disabled = true;
+    if (rejectBtn) rejectBtn.disabled = true;
+
+    try {
+      const result = await store.submitDecision({
+        token: this.currentToken,
+        action,
+        rejectionReason,
+        decidedBy
+      });
+
+      if (!result.ok) {
+        window.app.showToast('error', result.error || 'Não foi possível registrar a decisão.');
+        if (result.reservation) {
+          this.payload = {
+            ok: true,
+            status: result.status,
+            errorCode: result.errorCode,
+            alreadyDecided: result.errorCode === 'ALREADY_DECIDED',
+            message: result.error,
+            reservation: result.reservation
+          };
+        } else {
+          this.payload = result;
+        }
+        this.render();
+        return;
       }
+
+      if (action === 'aprovar') {
+        window.app.showToast('success', result.message);
+      } else {
+        window.app.showToast('info', result.message);
+      }
+
+      if (result.warning) {
+        window.app.showToast('warning', result.warning);
+      }
+
+      this.payload = {
+        ok: true,
+        alreadyDecided: true,
+        reservation: result.reservation,
+        message: result.message
+      };
+      this.render();
+    } catch (err) {
+      window.app.showToast('error', 'Erro de conexão ao registrar decisão.');
+      if (approveBtn) approveBtn.disabled = false;
+      if (rejectBtn) rejectBtn.disabled = false;
+    } finally {
+      this.isSubmitting = false;
     }
-
-    // Atualiza a reserva no armazenamento
-    store.updateReservation(res.protocol, {
-      status: outcome,
-      decidedBy: adminName,
-      decidedAt: now.toISOString(),
-      rejectionReason: outcome === 'Recusada' ? rejectionReason : null,
-      adminTokens: updatedTokens
-    });
-
-    if (outcome === 'Aprovada') {
-      window.app.showToast('success', SIGA_MESSAGES.MSG17(res.protocol));
-    } else {
-      window.app.showToast('info', SIGA_MESSAGES.MSG18(res.protocol));
-    }
-
-    // Re-renderiza a tela para exibir o resultado registrado
-    this.render();
   }
 
   renderErrorCard(title, message, icon) {
@@ -360,8 +422,8 @@ class SigaDecision {
         <div class="w-14 h-14 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
           <i data-lucide="${icon || 'alert-triangle'}" class="w-7 h-7"></i>
         </div>
-        <h3 class="text-lg font-bold text-slate-900 mb-2">${title}</h3>
-        <p class="text-xs text-slate-500 mb-6 leading-relaxed">${message}</p>
+        <h3 class="text-lg font-bold text-slate-900 mb-2">${escapeHtml(title)}</h3>
+        <p class="text-xs text-slate-500 mb-6 leading-relaxed">${escapeHtml(message)}</p>
         <button 
           onclick="window.app.navigateToCalendar()"
           class="px-5 py-2.5 rounded-xl bg-[#151E3B] text-white text-xs font-bold hover:bg-[#1E294B] transition-colors"

@@ -1,17 +1,18 @@
 /**
  * SIGA - Sistema Integrado de Gestão de Ambientes
- * MVP 1 - Estruturas de Dados e Armazenamento (LocalStorage)
+ * Estruturas de Dados, Mensagens e Cliente da API de Produção
  * Instituto Consenso - Convergência em Saúde
  */
 
-// 1.1 e RN01: Os 7 ambientes fixos com suas capacidades, antecedências e recursos
+const SIGA_APPROVER_EMAIL = 'Contato@institutoconsenso.org.br';
+
 const SIGA_ROOMS = [
   {
     id: 'sala-1',
     name: 'Sala 1',
     category: 'Reunião Executiva',
     capacity: 20,
-    minNoticeMinutes: 30, // RN03
+    minNoticeMinutes: 30,
     minNoticeLabel: '30 minutos',
     resources: {
       videoconferencia: true,
@@ -27,7 +28,7 @@ const SIGA_ROOMS = [
     name: 'Sala 2',
     category: 'Alinhamento & Comitês',
     capacity: 10,
-    minNoticeMinutes: 30, // RN03
+    minNoticeMinutes: 30,
     minNoticeLabel: '30 minutos',
     resources: {
       videoconferencia: true,
@@ -43,7 +44,7 @@ const SIGA_ROOMS = [
     name: 'Sala 3',
     category: 'Grupos de Estudo & Atendimento',
     capacity: 5,
-    minNoticeMinutes: 30, // RN03
+    minNoticeMinutes: 30,
     minNoticeLabel: '30 minutos',
     resources: {
       videoconferencia: true,
@@ -59,7 +60,7 @@ const SIGA_ROOMS = [
     name: 'Sala 4',
     category: 'Trabalho Focado & Atendimento',
     capacity: 5,
-    minNoticeMinutes: 30, // RN03
+    minNoticeMinutes: 30,
     minNoticeLabel: '30 minutos',
     resources: {
       videoconferencia: false,
@@ -75,7 +76,7 @@ const SIGA_ROOMS = [
     name: 'Sala de Podcast',
     category: 'Estúdio de Produção de Mídia',
     capacity: 4,
-    minNoticeMinutes: 1440, // 24h = 1440 min (RN03)
+    minNoticeMinutes: 1440,
     minNoticeLabel: '24 horas',
     resources: {
       videoconferencia: false,
@@ -91,7 +92,7 @@ const SIGA_ROOMS = [
     name: 'Auditório',
     category: 'Eventos Solenes & Simpósios',
     capacity: 70,
-    minNoticeMinutes: 1440, // 24h (RN03)
+    minNoticeMinutes: 1440,
     minNoticeLabel: '24 horas',
     resources: {
       videoconferencia: true,
@@ -107,7 +108,7 @@ const SIGA_ROOMS = [
     name: 'Varanda Externa',
     category: 'Convivência & Networking',
     capacity: 70,
-    minNoticeMinutes: 1440, // 24h (RN03)
+    minNoticeMinutes: 1440,
     minNoticeLabel: '24 horas',
     resources: {
       videoconferencia: false,
@@ -120,32 +121,6 @@ const SIGA_ROOMS = [
   }
 ];
 
-// 2. Atores: Administradores do Instituto Consenso
-const SIGA_ADMINS = [
-  {
-    id: 'admin-1',
-    name: 'Dra. Camila Mendes',
-    role: 'Diretora Executiva',
-    email: 'dra.camila@consenso.org.br',
-    avatar: 'CM'
-  },
-  {
-    id: 'admin-2',
-    name: 'Dr. Roberto Silva',
-    role: 'Coord. Operações & Gestão',
-    email: 'dr.roberto@consenso.org.br',
-    avatar: 'RS'
-  },
-  {
-    id: 'admin-3',
-    name: 'Marcos Vinicius',
-    role: 'Gestor de Infraestrutura',
-    email: 'marcos.infra@consenso.org.br',
-    avatar: 'MV'
-  }
-];
-
-// 5. Mensagens Oficiais de Sucesso e Erro (MSG01 a MSG23)
 const SIGA_MESSAGES = {
   MSG01: 'Não foi possível carregar o calendário. Tente novamente.',
   MSG02: 'Nenhuma reserva neste dia. Todos os ambientes estão livres.',
@@ -160,8 +135,8 @@ const SIGA_MESSAGES = {
   MSG11: (roomName, max) => `O ambiente ${roomName} comporta no máximo ${max} pessoas.`,
   MSG12: (resource, roomName) => `O recurso "${resource}" não está disponível no ambiente ${roomName}.`,
   MSG13: 'Informe um e-mail válido.',
-  MSG14: (protocol) => `Solicitação registrada! Protocolo ${protocol}. Aguarde a liberação por um administrador e acompanhe a situação no calendário.`,
-  MSG15: 'Solicitação registrada, mas o e-mail aos administradores não pôde ser enviado. Uma nova tentativa será feita.',
+  MSG14: (protocol) => `Solicitação registrada! Protocolo ${protocol}. Aguarde a liberação pela administração e acompanhe a situação no calendário.`,
+  MSG15: 'Solicitação registrada, mas o e-mail para a administração não pôde ser enviado. Você pode tentar reenviar.',
   MSG16: 'Não foi possível registrar a solicitação. Tente novamente.',
   MSG17: (protocol) => `Reserva ${protocol} aprovada com sucesso.`,
   MSG18: (protocol) => `Reserva ${protocol} recusada. O horário foi liberado.`,
@@ -169,129 +144,180 @@ const SIGA_MESSAGES = {
   MSG20: (adminName, dateTime) => `Esta solicitação já foi analisada por ${adminName} em ${dateTime}.`,
   MSG21: 'Link inválido.',
   MSG22: 'Esta solicitação expirou, pois o horário de início já passou.',
-  MSG23: 'Decisão registrada, mas o e-mail aos administradores não pôde ser enviado. Uma nova tentativa será feita.'
+  MSG23: 'Decisão registrada, mas o e-mail de confirmação não pôde ser enviado.'
 };
 
-// Dados semente para demonstração inicial (Inicia limpo para demonstrações)
-const INITIAL_RESERVATIONS = [];
+function escapeHtml(value) {
+  if (value === null || value === undefined) return '';
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
-// Gerenciador de Estado do SIGA
 class SigaStore {
   constructor() {
-    this.STORAGE_KEY_RESERVATIONS = 'siga_reservations_v2';
-    this.STORAGE_KEY_TIME = 'siga_simulated_time_v2';
-    this.init();
+    this.reservations = [];
+    this.loaded = false;
+    this.loadError = null;
   }
 
-  init() {
-    // Remove armazenamento antigo com dados sementes se houver
-    localStorage.removeItem('siga_reservations_v1');
-    localStorage.removeItem('siga_simulated_time_v1');
-
-    if (!localStorage.getItem(this.STORAGE_KEY_RESERVATIONS)) {
-      this.resetData();
+  getBrazilNowParts(date = new Date()) {
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Sao_Paulo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    });
+    const parts = {};
+    for (const p of formatter.formatToParts(date)) {
+      if (p.type !== 'literal') {
+        parts[p.type] = parseInt(p.value, 10);
+      }
     }
-    if (!localStorage.getItem(this.STORAGE_KEY_TIME)) {
-      // Data simulada padrão: 2026-11-01T09:30:00
-      this.setSimulatedTime('2026-11-01T09:30:00');
-    }
+    if (parts.hour === 24) parts.hour = 0;
+    return parts;
   }
 
-  resetData() {
-    localStorage.setItem(this.STORAGE_KEY_RESERVATIONS, JSON.stringify([]));
-    this.setSimulatedTime('2026-11-01T09:30:00');
+  getNow() {
+    const p = this.getBrazilNowParts(new Date());
+    return new Date(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+  }
+
+  getBrazilDateString(date = new Date()) {
+    const p = this.getBrazilNowParts(date);
+    return `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;
+  }
+
+  getBrazilEpochMs(date = new Date()) {
+    const p = this.getBrazilNowParts(date);
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
   }
 
   getReservations() {
+    return this.reservations;
+  }
+
+  async fetchReservations() {
+    this.loadError = null;
     try {
-      const data = localStorage.getItem(this.STORAGE_KEY_RESERVATIONS);
-      return data ? JSON.parse(data) : [];
-    } catch (e) {
-      console.error('Erro ao ler reservas do localStorage:', e);
-      return [];
+      const response = await fetch('/api/reservations', {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' },
+        cache: 'no-store'
+      });
+
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(payload.error || SIGA_MESSAGES.MSG01);
+      }
+
+      this.reservations = Array.isArray(payload.reservations) ? payload.reservations : [];
+      this.loaded = true;
+      return this.reservations;
+    } catch (err) {
+      this.loadError = err.message || SIGA_MESSAGES.MSG01;
+      throw err;
     }
   }
 
-  saveReservations(reservations) {
-    localStorage.setItem(this.STORAGE_KEY_RESERVATIONS, JSON.stringify(reservations));
-  }
+  async fetchReservationByProtocol(protocol) {
+    const clean = (protocol || '').trim().toUpperCase();
+    const response = await fetch(`/api/reservations?protocol=${encodeURIComponent(clean)}`, {
+      method: 'GET',
+      headers: { 'Accept': 'application/json' },
+      cache: 'no-store'
+    });
 
-  addReservation(reservation) {
-    const list = this.getReservations();
-    list.push(reservation);
-    this.saveReservations(list);
-    return reservation;
-  }
-
-  updateReservation(protocol, updates) {
-    const list = this.getReservations();
-    const index = list.findIndex(r => r.protocol === protocol);
-    if (index !== -1) {
-      list[index] = { ...list[index], ...updates };
-      this.saveReservations(list);
-      return list[index];
+    const payload = await response.json().catch(() => ({}));
+    if (response.status === 404) {
+      return null;
     }
-    return null;
+    if (!response.ok) {
+      throw new Error(payload.error || 'Erro ao consultar protocolo.');
+    }
+
+    return payload.reservation || null;
+  }
+
+  async createReservation(data) {
+    const response = await fetch('/api/reservations', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify(data)
+    });
+
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const err = new Error(payload.error || SIGA_MESSAGES.MSG16);
+      err.status = response.status;
+      err.details = payload.details || null;
+      throw err;
+    }
+
+    if (payload.reservation) {
+      this.reservations.push(payload.reservation);
+    }
+
+    return payload;
+  }
+
+  async resendNotification(protocol) {
+    const response = await fetch('/api/resend', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({ protocol })
+    });
+
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(payload.error || 'Não foi possível reenviar o e-mail.');
+    }
+
+    return payload;
+  }
+
+  async fetchDecisionByToken(token) {
+    const response = await fetch(`/api/decision?token=${encodeURIComponent(token)}`, {
+      method: 'GET',
+      headers: { 'Accept': 'application/json' },
+      cache: 'no-store'
+    });
+
+    const payload = await response.json().catch(() => ({}));
+    return { status: response.status, ok: response.ok, ...payload };
+  }
+
+  async submitDecision({ token, action, rejectionReason, decidedBy }) {
+    const response = await fetch('/api/decision', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({ token, action, rejectionReason, decidedBy })
+    });
+
+    const payload = await response.json().catch(() => ({}));
+    return { status: response.status, ok: response.ok, ...payload };
   }
 
   findByProtocol(protocol) {
-    const list = this.getReservations();
-    const cleanProtocol = protocol.trim().toUpperCase();
-    return list.find(r => r.protocol.toUpperCase() === cleanProtocol) || null;
-  }
-
-  findByToken(token) {
-    const list = this.getReservations();
-    for (const res of list) {
-      if (!res.adminTokens) continue;
-      for (const [adminId, adminToken] of Object.entries(res.adminTokens)) {
-        if (adminToken === token) {
-          const admin = SIGA_ADMINS.find(a => a.id === adminId);
-          return { reservation: res, admin, token };
-        }
-      }
-    }
-    return null;
-  }
-
-  getSimulatedTime() {
-    const val = localStorage.getItem(this.STORAGE_KEY_TIME);
-    return val ? new Date(val) : new Date('2026-11-01T09:30:00');
-  }
-
-  setSimulatedTime(isoString) {
-    localStorage.setItem(this.STORAGE_KEY_TIME, isoString);
-  }
-
-  getNextProtocolYear() {
-    const now = this.getSimulatedTime();
-    return now.getFullYear();
-  }
-
-  generateNextProtocol() {
-    const year = this.getNextProtocolYear();
-    const list = this.getReservations();
-    const yearPrefix = `SIGA-${year}-`;
-    
-    // Filtra reservas do mesmo ano
-    const yearReservations = list.filter(r => r.protocol.startsWith(yearPrefix));
-    let maxNumber = 0;
-    
-    yearReservations.forEach(r => {
-      const parts = r.protocol.split('-');
-      if (parts.length === 3) {
-        const num = parseInt(parts[2], 10);
-        if (!isNaN(num) && num > maxNumber) {
-          maxNumber = num;
-        }
-      }
-    });
-
-    const nextNum = maxNumber + 1;
-    const formattedNum = String(nextNum).padStart(3, '0');
-    return `SIGA-${year}-${formattedNum}`;
+    const clean = (protocol || '').trim().toUpperCase();
+    return this.reservations.find(r => r.protocol.toUpperCase() === clean) || null;
   }
 }
 
-// Instância global do repositório
 const store = new SigaStore();
