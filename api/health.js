@@ -14,11 +14,15 @@ module.exports = async function handler(req, res) {
 
   const supabaseConfigured = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
   let supabaseConnected = false;
+  let supabaseHost = null;
   let dbError = null;
 
   if (supabaseConfigured) {
     try {
       const supabase = getSupabaseClient();
+      try {
+        supabaseHost = new URL((process.env.SUPABASE_URL || '').trim()).hostname;
+      } catch (e) {}
       const { error } = await supabase.from('reservations').select('id').limit(1);
       if (error) {
         dbError = error.message;
@@ -39,6 +43,7 @@ module.exports = async function handler(req, res) {
     ok: supabaseConnected && smtpCheck.connected,
     supabaseConfigured,
     supabaseConnected,
+    supabaseHost,
     smtpConfigured: smtpCheck.configured,
     smtpConnected: smtpCheck.connected,
     smtpError: smtpCheck.error,
