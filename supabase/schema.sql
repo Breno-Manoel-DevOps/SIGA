@@ -231,3 +231,10 @@ BEGIN
   );
 END;
 $$;
+
+-- 7. Permissões explícitas para o backend (role service_role)
+GRANT USAGE ON SCHEMA public TO service_role;
+GRANT ALL PRIVILEGES ON TABLE public.reservations TO service_role;
+GRANT ALL PRIVILEGES ON TABLE public.protocol_counters TO service_role;
+GRANT EXECUTE ON FUNCTION public.create_reservation_atomic(text, text, date, text, text, integer, jsonb, text, text, text, text, integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.decide_reservation_atomic(text, text, text, text) TO service_role;

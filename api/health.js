@@ -4,8 +4,29 @@
  */
 
 const { ADMIN_EMAIL, getBrazilNowParts } = require('../lib/constants');
-const { getSupabaseClient } = require('../lib/supabase');
+const { getSupabaseClient, normalizeSupabaseUrl } = require('../lib/supabase');
 const { verifySmtpConnection } = require('../lib/email');
+
+function detectSupabaseKeyType(rawKey) {
+  const key = (rawKey || '').trim().replace(/^["']|["']$/g, '');
+  if (!key) return 'missing';
+  if (key.startsWith('sb_publishable_')) return 'publishable (INCORRETA: use a Secret / service_role)';
+  if (key.startsWith('sb_secret_')) return 'secret';
+
+  const parts = key.split('.');
+  if (parts.length === 3) {
+    try {
+      const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+      if (payload && payload.role) {
+        return payload.role === 'anon'
+          ? 'anon (INCORRETA: use a service_role)'
+          : payload.role;
+      }
+    } catch (e) {}
+  }
+
+  return 'unknown';
+}
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -13,16 +34,16 @@ module.exports = async function handler(req, res) {
   }
 
   const supabaseConfigured = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+  const supabaseKeyType = detectSupabaseKeyType(process.env.SUPABASE_SERVICE_ROLE_KEY);
   let supabaseConnected = false;
   let supabaseHost = null;
   let dbError = null;
 
   if (supabaseConfigured) {
     try {
+      const normalizedUrl = normalizeSupabaseUrl(process.env.SUPABASE_URL);
+      supabaseHost = new URL(normalizedUrl).hostname;
       const supabase = getSupabaseClient();
-      try {
-        supabaseHost = new URL((process.env.SUPABASE_URL || '').trim()).hostname;
-      } catch (e) {}
       const { error } = await supabase.from('reservations').select('id').limit(1);
       if (error) {
         dbError = error.message;
@@ -44,6 +65,7 @@ module.exports = async function handler(req, res) {
     supabaseConfigured,
     supabaseConnected,
     supabaseHost,
+    supabaseKeyType,
     smtpConfigured: smtpCheck.configured,
     smtpConnected: smtpCheck.connected,
     smtpError: smtpCheck.error,
