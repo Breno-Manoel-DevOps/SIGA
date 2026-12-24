@@ -61,14 +61,29 @@ class SigaBooking {
     const container = document.getElementById('booking-view-container');
     if (!container) return;
 
-    if (!this.formData.date) {
-      this.formData.date = store.getBrazilDateString();
-    }
-    if (!this.formData.startTime) {
-      this.formData.startTime = '10:00';
-    }
-    if (!this.formData.endTime) {
-      this.formData.endTime = '11:30';
+    if (!this.formData.date || !this.formData.startTime || !this.formData.endTime) {
+      const parts = store.getBrazilNowParts();
+      if (!this.formData.date) {
+        if (parts.hour >= 22) {
+          const tomorrow = new Date(Date.UTC(parts.year, parts.month - 1, parts.day + 1));
+          this.formData.date = `${tomorrow.getUTCFullYear()}-${String(tomorrow.getUTCMonth() + 1).padStart(2, '0')}-${String(tomorrow.getUTCDate()).padStart(2, '0')}`;
+        } else {
+          this.formData.date = store.getBrazilDateString();
+        }
+      }
+      if (!this.formData.startTime) {
+        if (parts.hour >= 22) {
+          this.formData.startTime = '09:00';
+        } else {
+          const nextHour = Math.max(8, Math.min(22, parts.hour + 1));
+          this.formData.startTime = `${String(nextHour).padStart(2, '0')}:00`;
+        }
+      }
+      if (!this.formData.endTime) {
+        const startMin = SigaRules.timeStringToMinutes(this.formData.startTime);
+        const endMin = Math.min(startMin + 60, SigaRules.timeStringToMinutes('23:59'));
+        this.formData.endTime = SigaRules.minutesToTimeString(endMin);
+      }
     }
 
     const selectedRoom = SIGA_ROOMS.find(r => r.id === this.formData.roomId);

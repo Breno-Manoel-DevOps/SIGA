@@ -94,7 +94,10 @@ module.exports = async function handler(req, res) {
       const { data, error } = await query;
       if (error) {
         console.error('Erro ao listar reservas:', error);
-        return res.status(500).json({ error: SIGA_MESSAGES.MSG01 });
+        return res.status(500).json({
+          error: SIGA_MESSAGES.MSG01,
+          details: error.message
+        });
       }
 
       const rows = data || [];
@@ -143,7 +146,10 @@ module.exports = async function handler(req, res) {
 
       if (rpcError) {
         console.error('Erro RPC create_reservation_atomic:', rpcError);
-        return res.status(500).json({ error: SIGA_MESSAGES.MSG16 });
+        return res.status(500).json({
+          error: SIGA_MESSAGES.MSG16,
+          details: rpcError.message
+        });
       }
 
       if (rpcResult?.conflict) {

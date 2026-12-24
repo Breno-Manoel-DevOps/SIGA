@@ -1,12 +1,6 @@
 {
   "version": 2,
-  "framework": null,
-  "cleanUrls": true,
   "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/$1"
-    },
     {
       "source": "/((?!api/|assets/|css/|js/|vendor/).*)",
       "destination": "/index.html"

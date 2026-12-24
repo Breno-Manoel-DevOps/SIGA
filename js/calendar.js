@@ -107,7 +107,7 @@ class SigaCalendar {
       this.render();
     } catch (err) {
       this.isLoading = false;
-      this.loadError = SIGA_MESSAGES.MSG01;
+      this.loadError = err.message || SIGA_MESSAGES.MSG01;
       this.render();
     }
   }
@@ -130,8 +130,11 @@ class SigaCalendar {
           <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center mx-auto mb-3">
             <i data-lucide="wifi-off" class="w-6 h-6"></i>
           </div>
-          <p class="text-sm font-semibold text-slate-800 mb-2">${escapeHtml(this.loadError)}</p>
-          <p class="text-xs text-slate-500 mb-5">Os horários livres foram ocultados para evitar agendamentos com dados desatualizados.</p>
+          <p class="text-sm font-semibold text-slate-800 mb-2">${escapeHtml(SIGA_MESSAGES.MSG01)}</p>
+          <p class="text-xs text-slate-500 mb-2">Os horários livres foram ocultados para evitar agendamentos com dados desatualizados.</p>
+          ${this.loadError !== SIGA_MESSAGES.MSG01 ? `
+            <p class="text-[11px] font-mono bg-rose-50 text-rose-700 border border-rose-200 rounded-xl px-3 py-2 mb-4 break-words">${escapeHtml(this.loadError)}</p>
+          ` : '<div class="mb-4"></div>'}
           <button id="cal-retry-btn" class="px-5 py-2.5 bg-[#151E3B] hover:bg-[#1E294B] text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-2">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
             Tentar novamente

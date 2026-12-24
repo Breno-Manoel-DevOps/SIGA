@@ -204,6 +204,19 @@ class SigaStore {
     return this.reservations;
   }
 
+  async parseJsonResponse(response, fallbackError) {
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      const text = await response.text().catch(() => '');
+      throw new Error(`${fallbackError} (Resposta inválida HTTP ${response.status} do servidor)`);
+    }
+    const payload = await response.json().catch(() => null);
+    if (!payload) {
+      throw new Error(`${fallbackError} (Erro ao ler JSON HTTP ${response.status})`);
+    }
+    return payload;
+  }
+
   async fetchReservations() {
     this.loadError = null;
     try {
@@ -213,9 +226,10 @@ class SigaStore {
         cache: 'no-store'
       });
 
-      const payload = await response.json().catch(() => ({}));
+      const payload = await this.parseJsonResponse(response, SIGA_MESSAGES.MSG01);
       if (!response.ok) {
-        throw new Error(payload.error || SIGA_MESSAGES.MSG01);
+        const msg = payload.details ? `${payload.error || SIGA_MESSAGES.MSG01} — ${payload.details}` : (payload.error || SIGA_MESSAGES.MSG01);
+        throw new Error(msg);
       }
 
       if (payload.adminEmail) {
@@ -259,7 +273,7 @@ class SigaStore {
       body: JSON.stringify(data)
     });
 
-    const payload = await response.json().catch(() => ({}));
+    const payload = await this.parseJsonResponse(response, SIGA_MESSAGES.MSG16);
     if (!response.ok) {
       const err = new Error(payload.error || SIGA_MESSAGES.MSG16);
       err.status = response.status;
@@ -274,9 +288,6 @@ class SigaStore {
       this.reservations.push(payload.reservation);
     }
 
-    if (payload.adminEmail) {
-      SIGA_APPROVER_EMAIL = payload.adminEmail;
-    }
     return payload;
   }
 
