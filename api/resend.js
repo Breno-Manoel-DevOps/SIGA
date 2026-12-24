@@ -1,9 +1,9 @@
 /**
  * POST /api/resend
- * Reenvia manualmente a notificação de autorização para Contato@institutoconsenso.org.br
+ * Reenvia manualmente a notificação de autorização via SMTP para o e-mail administrativo configurado.
  */
 
-const { mapRowToPublic, resolveAppUrl } = require('../lib/constants');
+const { ADMIN_EMAIL, mapRowToPublic, resolveAppUrl } = require('../lib/constants');
 const { getSupabaseClient } = require('../lib/supabase');
 const { buildAuthorizationEmail, sendWithRetry } = require('../lib/email');
 
@@ -66,7 +66,8 @@ module.exports = async function handler(req, res) {
 
     return res.status(200).json({
       ok: true,
-      message: 'E-mail de solicitação reenviado com sucesso para a administração.',
+      adminEmail: ADMIN_EMAIL,
+      message: `E-mail de solicitação reenviado com sucesso para ${ADMIN_EMAIL}.`,
       reservation: mapRowToPublic(updatedRow || row)
     });
   } catch (err) {

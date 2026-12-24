@@ -1,10 +1,11 @@
 /**
  * GET /api/health
- * Verifica conexão com Supabase e configuração do envio de e-mails (Resend).
+ * Verifica conexão com Supabase e autenticação SMTP (Nodemailer).
  */
 
 const { ADMIN_EMAIL, getBrazilNowParts } = require('../lib/constants');
 const { getSupabaseClient } = require('../lib/supabase');
+const { verifySmtpConnection } = require('../lib/email');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -12,7 +13,6 @@ module.exports = async function handler(req, res) {
   }
 
   const supabaseConfigured = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
-  const resendConfigured = Boolean(process.env.RESEND_API_KEY);
   let supabaseConnected = false;
   let dbError = null;
 
@@ -30,14 +30,20 @@ module.exports = async function handler(req, res) {
     }
   }
 
+  const smtpCheck = await verifySmtpConnection();
+
   const p = getBrazilNowParts();
   const serverTimeBrazil = `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')} ${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`;
 
   return res.status(supabaseConnected ? 200 : 503).json({
-    ok: supabaseConnected && resendConfigured,
+    ok: supabaseConnected && smtpCheck.connected,
     supabaseConfigured,
     supabaseConnected,
-    resendConfigured,
+    smtpConfigured: smtpCheck.configured,
+    smtpConnected: smtpCheck.connected,
+    smtpError: smtpCheck.error,
+    smtpHost: process.env.SMTP_HOST || 'smtp.gmail.com',
+    smtpUser: process.env.SMTP_USER || null,
     adminEmail: ADMIN_EMAIL,
     serverTimeBrazil,
     dbError

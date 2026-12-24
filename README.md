@@ -7,7 +7,7 @@
 
 ## 📌 1. Visão Geral
 
-O **SIGA (Sistema Integrado de Gestão de Ambientes)** gerencia as reservas dos **7 espaços físicos** do **Instituto Consenso**, com persistência em banco de dados PostgreSQL (**Supabase**), APIs serverless na **Vercel** e envio de notificações e links de autorização via **Resend** diretamente para **`Contato@institutoconsenso.org.br`**.
+O **SIGA (Sistema Integrado de Gestão de Ambientes)** gerencia as reservas dos **7 espaços físicos** do **Instituto Consenso**, com persistência em banco de dados PostgreSQL (**Supabase**), APIs serverless na **Vercel** e envio de notificações e links de autorização via **Nodemailer (SMTP)**.
 
 ---
 
@@ -30,12 +30,12 @@ O **SIGA (Sistema Integrado de Gestão de Ambientes)** gerencia as reservas dos 
 - **Frontend:** HTML5, Tailwind CSS, Lucide Icons e JavaScript ES6+ modular.
 - **Backend (Vercel Serverless Functions em `api/`):**
   - `GET /api/reservations` — lista reservas públicas e consulta por protocolo (`?protocol=SIGA-AAAA-NNN`).
-  - `POST /api/reservations` — valida regras de negócio (horário de Brasília), verifica conflito atomicamente, gera protocolo único e dispara o e-mail de autorização para `Contato@institutoconsenso.org.br`.
+  - `POST /api/reservations` — valida regras de negócio (horário de Brasília), verifica conflito atomicamente, gera protocolo único e dispara o e-mail de autorização via SMTP.
   - `GET /api/decision` & `POST /api/decision` — validação segura por token único e aprovação/recusa sem login com disparo de comprovante por e-mail.
   - `POST /api/resend` — reenvio manual de notificação para reservas pendentes.
-  - `GET /api/health` — diagnóstico de conexão com Supabase e Resend.
+  - `GET /api/health` — diagnóstico de conexão com Supabase e autenticação SMTP (Nodemailer).
 - **Banco de Dados:** Supabase (PostgreSQL) com funções atômicas (`create_reservation_atomic` e `decide_reservation_atomic`) para evitar reservas simultâneas conflitantes.
-- **E-mails:** Resend enviando para `Contato@institutoconsenso.org.br`.
+- **E-mails:** Nodemailer via SMTP (compatível com Gmail + Senha de App, Outlook, Titan, etc., sem depender de acesso ao DNS do domínio).
 
 ---
 
@@ -49,11 +49,10 @@ O **SIGA (Sistema Integrado de Gestão de Ambientes)** gerencia as reservas dos 
    - **Project URL** (`SUPABASE_URL`)
    - **service_role secret** (`SUPABASE_SERVICE_ROLE_KEY`)
 
-### Passo 2: Configurar o Envio de E-mails no Resend
-1. Acesse [resend.com](https://resend.com) e crie sua conta.
-2. Gere uma chave em **API Keys** (`RESEND_API_KEY`).
-3. Em **Domains**, adicione e valide o domínio `institutoconsenso.org.br` (inserindo os registros DNS SPF/DKIM) para poder enviar usando `siga@institutoconsenso.org.br` para `Contato@institutoconsenso.org.br`.
-   > **Nota:** Enquanto o domínio não estiver verificado no DNS, o Resend permite testar apenas enviando de `onboarding@resend.dev` para o e-mail cadastrado na própria conta Resend.
+### Passo 2: Criar um E-mail Dedicado para o Sistema (Gmail + Senha de App)
+1. Crie uma conta Gmail gratuita exclusiva para o sistema (ex.: `siga.institutoconsenso@gmail.com`).
+2. Acesse **Gerenciar sua Conta do Google** ➔ **Segurança** e ative a **Verificação em duas etapas**.
+3. Após ativar, pesquise por **"Senhas de app"** (ou acesse `myaccount.google.com/apppasswords`), dê o nome `SIGA` e gere a senha de 16 caracteres.
 
 ### Passo 3: Variáveis de Ambiente na Vercel
 No painel do projeto na **Vercel** ➔ **Settings** ➔ **Environment Variables**, cadastre:
@@ -62,8 +61,14 @@ No painel do projeto na **Vercel** ➔ **Settings** ➔ **Environment Variables*
 | :--- | :--- |
 | `SUPABASE_URL` | URL do seu projeto no Supabase |
 | `SUPABASE_SERVICE_ROLE_KEY` | Chave `service_role` do Supabase |
-| `RESEND_API_KEY` | Sua API Key do Resend |
-| `EMAIL_FROM` | `SIGA Instituto Consenso <siga@institutoconsenso.org.br>` |
-| `ADMIN_EMAIL` | `Contato@institutoconsenso.org.br` |
+| `SMTP_HOST` | `smtp.gmail.com` |
+| `SMTP_PORT` | `465` |
+| `SMTP_SECURE` | `true` |
+| `SMTP_USER` | O e-mail criado (ex.: `siga.institutoconsenso@gmail.com`) |
+| `SMTP_PASS` | A senha de app de 16 caracteres (sem espaços) |
+| `EMAIL_FROM` | `SIGA Instituto Consenso <siga.institutoconsenso@gmail.com>` |
+| `ADMIN_EMAIL` | E-mail que receberá os pedidos de aprovação (pode ser o próprio `siga.institutoconsenso@gmail.com` ou `Contato@institutoconsenso.org.br`) |
 
-Após salvar as variáveis, faça um **Redeploy** na Vercel (ou push na branch `main`) e acesse `/api/health` no seu domínio para confirmar `"ok": true`.
+> **Observação:** Remova a variável antiga `RESEND_API_KEY` caso ainda esteja cadastrada na Vercel.
+
+Após salvar as variáveis, faça um **Redeploy** na Vercel (ou push na branch `main`) e acesse `/api/health` no seu domínio para confirmar `"ok": true` e `"smtpConnected": true`.

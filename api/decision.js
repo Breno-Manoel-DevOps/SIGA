@@ -188,6 +188,7 @@ module.exports = async function handler(req, res) {
 
       return res.status(200).json({
         ok: true,
+        adminEmail: ADMIN_EMAIL,
         decisionEmailSent: emailResult.ok,
         decisionEmailError: emailResult.ok ? null : emailResult.error,
         message: outcomeMessage,

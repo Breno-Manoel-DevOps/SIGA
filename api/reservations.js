@@ -1,11 +1,12 @@
 /**
  * /api/reservations
  * GET  -> Lista reservas públicas (ou consulta por ?protocol=SIGA-AAAA-NNN)
- * POST -> Valida regras de negócio, grava atomicamente no Supabase e envia e-mail para Contato@institutoconsenso.org.br
+ * POST -> Valida regras de negócio, grava atomicamente no Supabase e envia e-mail via SMTP
  */
 
 const crypto = require('crypto');
 const {
+  ADMIN_EMAIL,
   SIGA_MESSAGES,
   getBrazilEpochMs,
   parseDateTimeAsBrazilEpochMs,
@@ -101,6 +102,7 @@ module.exports = async function handler(req, res) {
 
       return res.status(200).json({
         reservations: rows.map(mapRowToPublic),
+        adminEmail: ADMIN_EMAIL,
         serverNowIso: new Date().toISOString()
       });
     } catch (err) {
@@ -181,6 +183,7 @@ module.exports = async function handler(req, res) {
 
       return res.status(201).json({
         reservation: mapRowToPublic(createdRow),
+        adminEmail: ADMIN_EMAIL,
         emailSent: emailResult.ok,
         emailError: emailResult.ok ? null : emailResult.error,
         message: emailResult.ok

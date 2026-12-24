@@ -4,7 +4,7 @@
  * Instituto Consenso - Convergência em Saúde
  */
 
-const SIGA_APPROVER_EMAIL = 'Contato@institutoconsenso.org.br';
+let SIGA_APPROVER_EMAIL = 'Administração do Sistema';
 
 const SIGA_ROOMS = [
   {
@@ -218,6 +218,9 @@ class SigaStore {
         throw new Error(payload.error || SIGA_MESSAGES.MSG01);
       }
 
+      if (payload.adminEmail) {
+        SIGA_APPROVER_EMAIL = payload.adminEmail;
+      }
       this.reservations = Array.isArray(payload.reservations) ? payload.reservations : [];
       this.loaded = true;
       return this.reservations;
@@ -264,10 +267,16 @@ class SigaStore {
       throw err;
     }
 
+    if (payload.adminEmail) {
+      SIGA_APPROVER_EMAIL = payload.adminEmail;
+    }
     if (payload.reservation) {
       this.reservations.push(payload.reservation);
     }
 
+    if (payload.adminEmail) {
+      SIGA_APPROVER_EMAIL = payload.adminEmail;
+    }
     return payload;
   }
 
@@ -286,6 +295,9 @@ class SigaStore {
       throw new Error(payload.error || 'Não foi possível reenviar o e-mail.');
     }
 
+    if (payload.adminEmail) {
+      SIGA_APPROVER_EMAIL = payload.adminEmail;
+    }
     return payload;
   }
 
@@ -297,6 +309,9 @@ class SigaStore {
     });
 
     const payload = await response.json().catch(() => ({}));
+    if (payload.adminEmail) {
+      SIGA_APPROVER_EMAIL = payload.adminEmail;
+    }
     return { status: response.status, ok: response.ok, ...payload };
   }
 
@@ -311,6 +326,9 @@ class SigaStore {
     });
 
     const payload = await response.json().catch(() => ({}));
+    if (payload.adminEmail) {
+      SIGA_APPROVER_EMAIL = payload.adminEmail;
+    }
     return { status: response.status, ok: response.ok, ...payload };
   }
 

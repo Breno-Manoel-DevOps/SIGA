@@ -44,7 +44,7 @@ class SigaDecision {
     if (!this.currentToken) {
       container.innerHTML = this.renderErrorCard(
         'Link de Autorização Ausente',
-        'Acesse esta página diretamente pelo botão "Aprovar Reserva" ou "Recusar Reserva" no e-mail enviado para Contato@institutoconsenso.org.br.',
+        `Acesse esta página diretamente pelo botão "Aprovar Reserva" ou "Recusar Reserva" no e-mail enviado para ${SIGA_APPROVER_EMAIL}.`,
         'help-circle'
       );
       if (window.lucide) lucide.createIcons();
